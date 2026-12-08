@@ -79,6 +79,7 @@ const OrderFormModal = ({ isOpen, onClose, onSubmit }: OrderFormModalProps) => {
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 bg-foreground/50 backdrop-blur-sm z-[60] animate-fade-in flex items-center justify-center p-4"
       onClick={onClose}
     >

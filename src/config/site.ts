@@ -243,12 +243,12 @@ export const customSizeWeights: Record<string, Partial<Record<ProductSize, strin
 // ==========================================
 
 // Importar imágenes
-import imgBondioCheddar from "@/assets/bondioch.png";
-import imgPolloPalta from "@/assets/pollopalt.png";
-import imgHoneyPin from "@/assets/honeypin.png";
-import imgCarneDesm from "@/assets/desmechada.png";
-import imgBologn from "@/assets/bolgn.png";
-import notFound from "@/assets/not_found.png";
+import imgBondioCheddar from "@/assets/burritos/bondiocheddar.webp";
+import imgPolloPalta from "@/assets/burritos/pollo-palta.webp";
+import imgHoneyPin from "@/assets/burritos/pollo-espinaca.webp";
+import imgCarneDesm from "@/assets/burritos/carne-desmechada.webp";
+import imgBologn from "@/assets/burritos/bolognesa.webp";
+import imgVeggie from "@/assets/burritos/veggie.webp";
 
 export interface ProductVariant {
   id: string;
@@ -303,7 +303,7 @@ export const products: Product[] = [
   {
     id: "mexican-chicken",
     name: "Pollo Palta",
-    description: "Suprema en cubos sazonada mezclada con cebolla y morrón salteados, palta embebida en aceite, limón y cheddar fundido. Fresco y sabroso.",
+    description: "Suprema en cubos sazonada mezclada con cebolla y morrón salteados, palta embebida en aceite, limón y queso fresco. Fresco y sabroso.",
     image: imgPolloPalta,
     available: true,
     prices: {
@@ -320,7 +320,8 @@ export const products: Product[] = [
     },
     variants: [
       { id: "cremalight", label: "Queso cremoso" },
-      { id: "cheddar", label: "Queso cheddar" },
+      // El id "cheddar" se mantiene por compatibilidad con el stock cargado
+      { id: "cheddar", label: "Queso fresco" },
     ],
   },
   {
@@ -372,7 +373,7 @@ export const products: Product[] = [
     id: "veggie",
     name: "Bolognesa Veggie",
     description: "Salsa Bolognesa hecha con soja texturizada, cebolla, morrón, zanahoria, apio y queso fresco. Italiano, delicioso y cruelty free.",
-    image: notFound,
+    image: imgVeggie,
     available: true,
     prices: {
       M: 6000,

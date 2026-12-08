@@ -22,12 +22,12 @@ export const productI18n: Record<
     es: {
       name: "Pollo Palta",
       description:
-        "Suprema en cubos sazonada mezclada con cebolla y morrón salteados, palta embebida en aceite, limón y cheddar fundido. Fresco y sabroso.",
+        "Suprema en cubos sazonada mezclada con cebolla y morrón salteados, palta embebida en aceite, limón y queso fresco. Fresco y sabroso.",
     },
     en: {
       name: "Chicken Avocado",
       description:
-        "Seasoned diced chicken breast mixed with sautéed onion and bell pepper, avocado in oil, lemon and melted cheddar. Fresh and flavorful.",
+        "Seasoned diced chicken breast mixed with sautéed onion and bell pepper, avocado in oil, lemon and fresh cheese. Fresh and flavorful.",
     },
   },
   bolognesa: {
@@ -107,7 +107,7 @@ export const productTagI18n: Record<string, Record<Language, string>> = {
 // Variantes (tipo de queso)
 export const productVariantI18n: Record<string, Record<Language, string>> = {
   cremalight: { es: "Queso crema light", en: "Light cream cheese" },
-  cheddar: { es: "Queso cheddar", en: "Cheddar cheese" },
+  cheddar: { es: "Queso fresco", en: "Fresh cheese" },
 };
 
 export const getProductI18n = (

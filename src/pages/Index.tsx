@@ -8,28 +8,34 @@ import Footer from "@/components/Footer";
 import FloatingCart from "@/components/FloatingCart";
 import CartDrawer from "@/components/CartDrawer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
-// PageLoader temporalmente desactivado — pendiente de animación definitiva.
-// import PageLoader from "@/components/PageLoader";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
+import SmoothScroll from "@/components/home/SmoothScroll";
+import Marquee from "@/components/home/Marquee";
+import WhySection from "@/components/home/WhySection";
+import HowItWorks from "@/components/home/HowItWorks";
+import DulcineaSection from "@/components/home/DulcineaSection";
+import FinalCta from "@/components/home/FinalCta";
 
 const Index = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  useScrollReveal();
-
   return (
     <>
-      {/* {isLoading && <PageLoader />} */}
+      <SmoothScroll />
       <div className="min-h-screen bg-background">
         <Navbar />
-        
-        <main className="pt-16">
+
+        <main>
           <HeroSection />
+          <Marquee />
+          <WhySection />
           <ProductsSection />
-          <ValueProposition />
+          <HowItWorks />
+          <DulcineaSection />
           <TestimonialsSection />
+          <ValueProposition />
+          <FinalCta />
         </main>
-        
+
         <Footer />
 
         <FloatingWhatsApp />

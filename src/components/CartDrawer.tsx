@@ -152,6 +152,7 @@ ${t("wa.total")}: ${totalItems} ${unitLabel(totalItems)} - $${orderTotal.toLocal
   return (
     <>
       <div
+        data-lenis-prevent
         className="fixed inset-0 bg-foreground/50 backdrop-blur-sm z-50 animate-fade-in"
         onClick={onClose}
       >

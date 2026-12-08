@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+/* Tipografías de marca (equivalentes web):
+   Le Jour Serif -> Italiana · Lotus Eater Sans -> Lexend · Biro Script -> La Belle Aurore · Aileron -> Inter */
+@import url('https://fonts.googleapis.com/css2?family=Italiana&family=Lexend:wght@300;400;500;600;700;800&family=La+Belle+Aurore&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -16,59 +18,66 @@
 
 @layer base {
   :root {
-    /* Ultra-clean minimal palette */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 8%;
+    /* Paleta de marca Dulcinea
+       naranja #BD4F03 · manteca #FFE8C8 · bordo #6E0204
+       marrón oscuro #7B2A0E · mostaza #BD8303 · azul #01419E */
+    --background: 36 100% 95%;
+    --foreground: 15 75% 17%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
+    --card: 36 100% 97%;
+    --card-foreground: 15 75% 17%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
+    --popover: 36 100% 97%;
+    --popover-foreground: 15 75% 17%;
 
-    /* Deep warm black as primary */
-    --primary: 20 20% 12%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 25 97% 38%;
+    --primary-foreground: 35 100% 92%;
 
-    /* Warm cream */
-    --secondary: 40 30% 96%;
-    --secondary-foreground: 0 0% 8%;
+    --secondary: 35 100% 89%;
+    --secondary-foreground: 15 75% 17%;
 
-    /* Terracotta accent */
-    --accent: 16 70% 50%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 359 96% 22%;
+    --accent-foreground: 35 100% 92%;
 
-    --muted: 40 15% 95%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 35 80% 90%;
+    --muted-foreground: 15 35% 34%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 359 80% 40%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 20 20% 12%;
+    --border: 28 55% 78%;
+    --input: 28 55% 78%;
+    --ring: 25 97% 38%;
 
-    --radius: 0.5rem;
+    --radius: 1rem;
 
-    /* Custom brand colors */
-    --burrito-red: 16 70% 50%;
-    --burrito-yellow: 45 95% 55%;
-    --burrito-green: 145 55% 38%;
-    --burrito-orange: 25 85% 52%;
-    --burrito-cream: 40 30% 96%;
+    /* Colores de marca */
+    --brand-orange: 25 97% 38%;
+    --brand-cream: 35 100% 89%;
+    --brand-bordo: 359 96% 22%;
+    --brand-brown: 15 80% 27%;
+    --brand-mustard: 41 97% 38%;
+    --brand-blue: 216 99% 31%;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Compatibilidad con clases anteriores */
+    --burrito-red: 359 96% 22%;
+    --burrito-yellow: 41 97% 38%;
+    --burrito-green: 145 55% 32%;
+    --burrito-orange: 25 97% 38%;
+    --burrito-cream: 35 100% 89%;
 
-    h1, h2, h3, h4, h5, h6 {
-      @apply font-display tracking-tight;
-    }
+    --sidebar-background: 36 100% 97%;
+    --sidebar-foreground: 15 75% 17%;
+    --sidebar-primary: 25 97% 38%;
+    --sidebar-primary-foreground: 35 100% 92%;
+    --sidebar-accent: 35 100% 89%;
+    --sidebar-accent-foreground: 15 75% 17%;
+    --sidebar-border: 28 55% 78%;
+    --sidebar-ring: 25 97% 38%;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
   }
 
   .dark {
@@ -117,7 +126,7 @@
   }
 
   body {
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -129,8 +138,9 @@
   }
   */
 
-  p {
-    font-family: 'DM Sans', sans-serif;
+  ::selection {
+    background: hsl(var(--brand-orange));
+    color: hsl(var(--brand-cream));
   }
 }
 
@@ -278,9 +288,43 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-/* Smooth scroll */
-html {
-  scroll-behavior: smooth;
+/* Smooth scroll (Lenis) */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Marquee */
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Grano sutil para dar textura de papel */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
 #lovable-badge {

@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ShoppingCart, Check, Plus, Minus, ImageOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
@@ -35,7 +36,18 @@ interface ProductCardProps {
     color?: string;
   };
   variants?: ProductVariant[];
+  /** Índice en la grilla: define el color de fondo de la imagen */
+  index?: number;
 }
+
+const cardColors = [
+  "bg-brand-orange",
+  "bg-brand-mustard",
+  "bg-brand-bordo",
+  "bg-brand-brown",
+  "bg-brand-blue",
+  "bg-brand-orange",
+];
 
 const ProductCard = ({
   id,
@@ -50,7 +62,13 @@ const ProductCard = ({
   tag,
   variants,
   singleSize,
+  index = 0,
 }: ProductCardProps) => {
+  const imageRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: imageRef, offset: ["start end", "end start"] });
+  const imgY = useTransform(scrollYProgress, [0, 1], [50, -50]);
+  const imgRotate = useTransform(scrollYProgress, [0, 1], [index % 2 ? 8 : -8, index % 2 ? -6 : 6]);
+  const nameX = useTransform(scrollYProgress, [0, 1], ["8%", "-18%"]);
   const { t, lang } = useI18n();
   const localized = getProductI18n(id, lang, { name, description });
   const [selectedSize, setSelectedSize] = useState<ProductSize>("M");
@@ -134,36 +152,50 @@ const ProductCard = ({
 
   return (
     <div
-      className={`group bg-card border border-border overflow-hidden transition-all duration-300 ${
-        available ? "hover:border-foreground/30" : "opacity-50"
+      className={`group relative bg-card rounded-[2rem] overflow-hidden shadow-[0_30px_70px_-40px_hsl(var(--brand-brown)/0.6)] transition-all duration-500 ${
+        available ? "hover:-translate-y-1.5 hover:shadow-[0_40px_80px_-40px_hsl(var(--brand-brown)/0.8)]" : "opacity-60"
       }`}
     >
       {/* Image */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
+      <div
+        ref={imageRef}
+        className={`grain relative aspect-[5/4] overflow-hidden ${cardColors[index % cardColors.length]}`}
+      >
+        {/* Nombre gigante de fondo que se desliza con el scroll */}
+        <motion.span
+          aria-hidden
+          style={{ x: nameX }}
+          className="pointer-events-none absolute inset-x-0 bottom-3 whitespace-nowrap font-serif uppercase text-[5.5rem] md:text-[7rem] leading-none text-brand-cream/15 select-none"
+        >
+          {localized.name}
+        </motion.span>
         {tag?.enabled && (
-          <div className="absolute top-3 right-3 z-10">
-            <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-[10px] uppercase tracking-wider font-bold ${tag.color || 'bg-burrito-orange'} text-white shadow-md`}>
+          <div className="absolute top-4 left-4 z-10">
+            <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] uppercase tracking-wider font-display font-bold ${tag.color || 'bg-brand-cream text-brand-bordo'} ${tag.color ? 'text-white' : ''} shadow-md`}>
               {tagText}
             </span>
           </div>
         )}
         {image === notFoundImage ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2">
-            <ImageOff className="w-10 h-10 text-muted-foreground/40" />
-            <span className="text-muted-foreground/60 text-xs">{t("products.imageUnavailable")}</span>
+            <ImageOff className="w-10 h-10 text-brand-cream/50" />
+            <span className="text-brand-cream/70 text-xs">{t("products.imageUnavailable")}</span>
           </div>
         ) : (
-          <img
-            src={image}
-            alt={`Burrito ${localized.name}`}
-            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${
-              available ? "" : "grayscale"
-            }`}
-          />
+          <motion.div style={{ y: imgY, rotate: imgRotate }} className="absolute inset-0 flex items-center justify-center p-8 md:p-10">
+            <img
+              src={image}
+              alt={`Burrito ${localized.name}`}
+              loading="lazy"
+              className={`max-h-full w-auto max-w-[88%] object-contain drop-shadow-[0_25px_30px_rgba(0,0,0,0.35)] transition-transform duration-700 ease-out group-hover:scale-110 group-hover:-rotate-6 ${
+                available ? "" : "grayscale"
+              }`}
+            />
+          </motion.div>
         )}
         {!available && (
-          <div className="absolute inset-0 bg-background/70 flex items-center justify-center">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
+          <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
+            <span className="rounded-full bg-card px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground font-display font-medium">
               {t("products.outOfStock")}
             </span>
           </div>
@@ -171,13 +203,13 @@ const ProductCard = ({
       </div>
 
       {/* Content */}
-      <div className="p-5">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="font-display text-lg font-bold text-foreground">
+      <div className="p-6 md:p-8">
+        <div className="flex items-start justify-between gap-4 mb-3">
+          <h3 className="font-display text-xl md:text-2xl font-bold uppercase tracking-tight text-foreground">
             {localized.name}
           </h3>
          {available ? (
-          <p className="font-display text-lg font-bold text-foreground">
+          <p className="font-display text-xl md:text-2xl font-bold text-primary whitespace-nowrap">
             ${currentPrice.toLocaleString("es-AR")}
           </p>
           ) : singleSize ? (
@@ -196,10 +228,10 @@ const ProductCard = ({
 
         {nutrition && (
         <div className="flex gap-2 mb-4">
-          <span className="text-xs px-2 py-1 bg-secondary border border-border text-muted-foreground">
+          <span className="text-xs px-3 py-1 rounded-full bg-secondary text-foreground/80 font-medium">
             {t("products.kcal", { n: nutrition[selectedSize].kcal })}
           </span>
-          <span className="text-xs px-2 py-1 bg-secondary border border-border text-muted-foreground">
+          <span className="text-xs px-3 py-1 rounded-full bg-secondary text-foreground/80 font-medium">
             {t("products.protein", { n: nutrition[selectedSize].protein })}
           </span>
         </div>
@@ -219,9 +251,9 @@ const ProductCard = ({
                         setSelectedVariant(variant.id);
                         setQuantity(1);
                       }}
-                      className={`flex-1 py-2 text-xs uppercase tracking-wider font-medium transition-all border ${
+                      className={`flex-1 rounded-full py-2.5 text-xs uppercase tracking-wider font-display font-medium transition-all border ${
                         selectedVariant === variant.id
-                          ? "border-foreground bg-foreground text-background"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : "border-border text-foreground hover:border-foreground"
                       }`}
                     >
@@ -243,11 +275,11 @@ const ProductCard = ({
                     key={size}
                     onClick={() => !isOutOfStock && setSelectedSize(size)}
                     disabled={!!isOutOfStock}
-                    className={`flex-1 py-2 text-xs uppercase tracking-wider font-medium transition-all border ${
+                    className={`flex-1 rounded-full py-2.5 text-xs uppercase tracking-wider font-display font-medium transition-all border ${
                       isOutOfStock
                         ? "border-border text-muted-foreground/40 cursor-not-allowed"
                         : selectedSize === size
-                        ? "border-foreground bg-foreground text-background"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : "border-border text-foreground hover:border-foreground"
                     }`}
                   >
@@ -263,7 +295,7 @@ const ProductCard = ({
                 <button
                   onClick={() => handleQuantityChange(-1)}
                   disabled={quantity <= 1}
-                  className="w-8 h-8 border border-border flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-colors disabled:opacity-30"
+                  className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-primary hover:border-primary hover:text-primary-foreground transition-colors disabled:opacity-30"
                 >
                   <Minus className="w-3 h-3" />
                 </button>
@@ -271,7 +303,7 @@ const ProductCard = ({
                 <button
                   onClick={() => handleQuantityChange(1)}
                   disabled={quantity >= maxQuantity}
-                  className="w-8 h-8 border border-border flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-colors disabled:opacity-30"
+                  className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-primary hover:border-primary hover:text-primary-foreground transition-colors disabled:opacity-30"
                 >
                   <Plus className="w-3 h-3" />
                 </button>
@@ -280,9 +312,9 @@ const ProductCard = ({
               <Button
                 onClick={handleAddToCart}
                 disabled={isAdding || (hasVariants && !selectedVariant)}
-                variant="default"
-                size="sm"
-                className="uppercase tracking-wider text-xs"
+                variant="hero"
+                size="default"
+                className="px-6"
               >
                 {isAdding ? (
                   <>

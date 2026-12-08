@@ -14,9 +14,11 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['DM Sans', 'sans-serif'],
-        display: ['Nunito', 'sans-serif'],
-        heading: ['Nunito', 'sans-serif'],
+        sans: ['Inter', 'sans-serif'],
+        display: ['Lexend', 'sans-serif'],
+        heading: ['Lexend', 'sans-serif'],
+        serif: ['Italiana', 'serif'],
+        hand: ['"La Belle Aurore"', 'cursive'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -51,6 +53,14 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        brand: {
+          orange: "hsl(var(--brand-orange))",
+          cream: "hsl(var(--brand-cream))",
+          bordo: "hsl(var(--brand-bordo))",
+          brown: "hsl(var(--brand-brown))",
+          mustard: "hsl(var(--brand-mustard))",
+          blue: "hsl(var(--brand-blue))",
         },
         burrito: {
           red: "hsl(var(--burrito-red))",

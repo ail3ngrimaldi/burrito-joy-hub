@@ -1,5 +1,6 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useI18n } from "@/contexts/I18nContext";
+import { Reveal, SplitTitle } from "./home/motion";
 
 const ValueProposition = () => {
   const { t } = useI18n();
@@ -12,42 +13,47 @@ const ValueProposition = () => {
   ];
 
   return (
-    <section id="propuesta" className="py-24 bg-background">
+    <section id="propuesta" className="py-28 md:py-40 bg-background">
       <div className="container mx-auto px-6 md:px-8">
         <div className="max-w-2xl mx-auto">
           {/* Header */}
-          <div className="reveal-on-scroll text-center mb-12">
-            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
-              {t("faq.eyebrow")}
-            </p>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground tracking-tight">
-              {t("faq.title")}
-            </h2>
+          <div className="text-center mb-14">
+            <Reveal>
+              <p className="font-display text-xs uppercase tracking-[0.35em] text-primary mb-4">
+                {t("faq.eyebrow")}
+              </p>
+            </Reveal>
+            <SplitTitle
+              text={t("faq.title")}
+              className="font-serif uppercase text-5xl md:text-6xl leading-[0.95] text-foreground"
+            />
           </div>
 
           {/* FAQ Accordion */}
-          <Accordion type="single" collapsible className="w-full reveal-on-scroll">
+          <Accordion type="single" collapsible className="w-full flex flex-col gap-3">
             {faqs.map((faq, index) => (
-              <AccordionItem key={index} value={`item-${index}`} className="border-border">
-                <AccordionTrigger className="text-left font-display text-base font-semibold hover:no-underline py-5">
+              <Reveal key={index} delay={index * 0.08} y={30}>
+              <AccordionItem value={`item-${index}`} className="border-none rounded-3xl bg-card px-6 md:px-8 shadow-[0_15px_40px_-30px_hsl(var(--brand-brown)/0.6)] transition-colors data-[state=open]:bg-secondary">
+                <AccordionTrigger className="text-left font-display text-base md:text-lg font-semibold hover:no-underline py-6">
                   {faq.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed pb-5">
+                <AccordionContent className="text-muted-foreground text-base leading-relaxed pb-6">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>
+              </Reveal>
             ))}
           </Accordion>
 
           {/* WhatsApp CTA */}
-          <div className="reveal-on-scroll mt-12 text-center">
+          <div className="mt-12 text-center">
             <p className="text-sm text-muted-foreground">
               {t("faq.moreQuestions")}{" "}
               <a
                 href="https://wa.me/5491124003293"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-foreground font-medium underline underline-offset-4 hover:opacity-70 transition-opacity"
+                className="text-primary font-medium underline decoration-wavy underline-offset-4 hover:text-accent transition-colors"
               >
                 {t("faq.writeWhatsapp")}
               </a>

@@ -13,7 +13,7 @@ const FloatingCart = ({ onClick }: FloatingCartProps) => {
   return (
     <button
       onClick={onClick}
-      className="fixed bottom-6 right-6 z-40 p-4 bg-foreground text-background rounded-full transition-all duration-200 hover:scale-105 hover:opacity-90"
+      className="fixed bottom-6 right-6 z-40 p-4 bg-primary text-primary-foreground rounded-full shadow-xl transition-all duration-200 hover:scale-110 hover:bg-accent"
       aria-label={t("floating.cart")}
     >
       <ShoppingCart className="w-5 h-5" />

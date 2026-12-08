@@ -1,5 +1,6 @@
 import { Instagram } from "lucide-react";
 import { useI18n } from "@/contexts/I18nContext";
+import logoCream from "@/assets/brand/logo-cream.png";
 
 const Footer = () => {
   const { t } = useI18n();
@@ -7,14 +8,12 @@ const Footer = () => {
   const instagramUrl = "https://www.instagram.com/losburritosdedulcinea/";
 
   return (
-    <footer className="py-12 bg-foreground text-background">
+    <footer className="py-14 bg-brand-brown text-brand-cream">
       <div className="container mx-auto px-6 md:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             {/* Brand */}
-            <span className="brand-name-lg !text-background">
-              Los Burritos de Dulcinea
-            </span>
+            <img src={logoCream} alt="Los Burritos de Dulcinea" className="h-32 w-auto hover:rotate-[-4deg] transition-transform duration-300" />
 
             {/* Social */}
             <div className="flex items-center gap-6">
@@ -22,7 +21,7 @@ const Footer = () => {
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-background/60 hover:text-background transition-colors"
+                className="text-brand-cream/70 hover:text-brand-cream hover:-translate-y-0.5 transition-transform transition-colors"
                 aria-label="Instagram"
               >
                 <Instagram className="w-5 h-5" />
@@ -31,7 +30,7 @@ const Footer = () => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-background/60 hover:text-background transition-colors"
+                className="text-brand-cream/70 hover:text-brand-cream hover:-translate-y-0.5 transition-transform transition-colors"
                 aria-label="WhatsApp"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -42,8 +41,8 @@ const Footer = () => {
           </div>
 
           {/* Copyright */}
-          <div className="mt-8 pt-8 border-t border-background/10 text-center">
-            <p className="text-xs text-background/40 uppercase tracking-widest">
+          <div className="mt-8 pt-8 border-t border-brand-cream/15 text-center">
+            <p className="text-xs text-brand-cream/50 uppercase tracking-widest">
               {t("footer.copyright", { year: new Date().getFullYear() })}
             </p>
           </div>
