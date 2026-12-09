@@ -106,7 +106,7 @@ export const productTagI18n: Record<string, Record<Language, string>> = {
 
 // Variantes (tipo de queso)
 export const productVariantI18n: Record<string, Record<Language, string>> = {
-  cremalight: { es: "Queso crema light", en: "Light cream cheese" },
+  cremalight: { es: "Queso cremoso", en: "Creamy cheese" },
   cheddar: { es: "Queso fresco", en: "Fresh cheese" },
 };
 

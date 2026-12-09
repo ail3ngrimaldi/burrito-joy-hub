@@ -1,131 +1,68 @@
 import { useRef } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { PawPrint } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { Instagram } from "lucide-react";
 import { useI18n } from "@/contexts/I18nContext";
-import { useIsMobile } from "@/hooks/use-mobile";
-import dulcinea from "@/assets/brand/dulcinea.webp";
-
-const paws = [
-  { left: "44%", top: "78%", at: 0.08, r: -20 },
-  { left: "52%", top: "70%", at: 0.14, r: 10 },
-  { left: "42%", top: "60%", at: 0.2, r: -15 },
-  { left: "50%", top: "52%", at: 0.26, r: 15 },
-];
+import { siteConfig } from "@/config/site";
+import SectionHeading from "./SectionHeading";
+import { Reveal } from "./motion";
+import dulcinea from "@/assets/brand/dulcinea-ilustrada.webp";
 
 /**
- * Sección de Dulcinea: al bajar, la perra "viene corriendo" desde el fondo
- * (pequeña y desenfocada) hasta quedar en primer plano, sin el fondo de la foto.
+ * Dulcinea, ilustrada como sticker: mientras la sección entra en pantalla
+ * la perra "se acerca" (crece y sube) hasta quedar en su lugar.
  */
 const DulcineaSection = () => {
   const { t } = useI18n();
-  const isMobile = useIsMobile();
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const p = useSpring(scrollYProgress, { stiffness: 110, damping: 28, mass: 0.4 });
+  const reduce = useReducedMotion();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "center 55%"] });
+  const p = useSpring(scrollYProgress, { stiffness: 60, damping: 22, mass: 0.8 });
 
-  // La perra se acerca
-  const scale = useTransform(p, [0, 0.6], [0.16, 1]);
-  const blur = useTransform(p, [0, 0.5], [14, 0]);
-  const filter = useTransform(blur, (b) => `blur(${b}px)`);
-  const opacity = useTransform(p, [0, 0.12], [0.35, 1]);
-  const dogX = useTransform(p, [0.5, 0.72], isMobile ? ["0vw", "0vw"] : ["0vw", "25vw"]);
-  const dogY = useTransform(p, [0, 0.6], ["-22vh", "0vh"]);
-  // Pequeño "trote" mientras se acerca
-  const bob = useTransform(p, [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], [-5, 5, -5, 5, -3, 2, 0]);
-
-  // Fondo: un círculo que crece detrás
-  const circleScale = useTransform(p, [0.2, 0.7], [0, 1]);
-
-  // Texto final
-  const textOpacity = useTransform(p, [0.62, 0.74], [0, 1]);
-  const textY = useTransform(p, [0.62, 0.78], [60, 0]);
-  const handRotate = useTransform(p, [0.62, 0.8], [-14, -4]);
-  const introOpacity = useTransform(p, [0, 0.3, 0.4], [1, 1, 0]);
+  const scale = useTransform(p, [0, 1], reduce ? [1, 1] : [0.5, 1]);
+  const y = useTransform(p, [0, 1], reduce ? ["0%", "0%"] : ["22%", "0%"]);
+  const rotate = useTransform(p, [0, 1], reduce ? [-4, -4] : [-14, -4]);
+  const opacity = useTransform(p, [0, 0.3], reduce ? [1, 1] : [0, 1]);
+  const circleScale = useTransform(p, [0, 1], reduce ? [1, 1] : [0.55, 1]);
 
   return (
-    <section ref={ref} id="dulcinea" className="relative h-[300vh] bg-background">
-      <div className="grain sticky top-0 h-[100svh] overflow-hidden">
-        {/* Círculo de fondo */}
-        <div className="absolute inset-0 flex items-end justify-center md:justify-end md:pr-[8vw]">
-          <motion.div
-            style={{ scale: circleScale }}
-            className="mb-[-20vh] md:mb-[-30vh] h-[90vw] w-[90vw] md:h-[90vh] md:w-[90vh] rounded-full bg-brand-orange"
-          />
+    <section id="dulcinea" className="overflow-hidden bg-brand-bordo py-24 text-brand-cream md:py-32">
+      <div className="mx-auto grid max-w-[1400px] items-center gap-14 px-5 md:px-8 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-5">
+          <SectionHeading tone="dark" eyebrow={t("dog.eyebrow")} line1={t("dog.title1")} line2={t("dog.title2")} />
+          <Reveal delay={0.15}>
+            <p className="mt-6 -rotate-2 font-hand text-3xl text-brand-mustard md:text-4xl">{t("dog.hand")}</p>
+            <p className="mt-6 max-w-md text-[0.95rem] leading-relaxed text-brand-cream/80 md:text-base">{t("dog.text")}</p>
+            <a
+              href={siteConfig.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-9 inline-flex items-center gap-2.5 rounded-full bg-brand-cream px-6 py-3.5 text-sm font-semibold text-brand-bordo transition-colors hover:bg-brand-mustard hover:text-brand-cream"
+            >
+              <Instagram className="h-4 w-4" />
+              {t("dog.igCta")}
+            </a>
+          </Reveal>
         </div>
 
-        {/* Huellas que aparecen mientras se acerca */}
-        {paws.map((paw, i) => (
-          <Paw key={i} progress={p} {...paw} />
-        ))}
-
-        {/* Texto de intro, mientras está lejos */}
-        <motion.p
-          style={{ opacity: introOpacity }}
-          className="absolute inset-x-0 top-[18%] z-20 text-center font-hand text-4xl md:text-6xl text-brand-orange"
-        >
-          {t("dog.hand")}...
-        </motion.p>
-
-        {/* La perra */}
-        <div className="absolute inset-0 z-10 flex items-end justify-center">
-          <motion.div style={{ x: dogX, y: dogY, scale, opacity, rotate: bob }} className="origin-bottom">
-            <motion.img
+        <div ref={stageRef} className="relative flex justify-center lg:col-span-7">
+          <div aria-hidden className="absolute inset-0 flex items-center justify-center">
+            <motion.div
+              style={{ scale: circleScale }}
+              className="aspect-square w-[92%] max-w-[600px] rounded-full bg-brand-orange sm:w-[78%] lg:w-[86%]"
+            />
+          </div>
+          <motion.div style={{ scale, y, rotate, opacity }} className="relative w-[72%] max-w-[440px] origin-bottom sm:w-[56%] lg:w-[64%]">
+            <img
               src={dulcinea}
-              alt="Dulcinea, la perra cocker que le da nombre a Los Burritos de Dulcinea"
-              style={{ filter }}
-              className="h-[52svh] md:h-[78vh] w-auto max-w-none select-none drop-shadow-[0_30px_40px_rgba(110,2,4,0.35)]"
+              alt={t("dog.title2").replace(".", "")}
+              loading="lazy"
               draggable={false}
+              className="h-auto w-full select-none drop-shadow-[0_30px_40px_rgba(40,0,0,0.45)]"
             />
           </motion.div>
         </div>
-
-        {/* Texto final */}
-        <motion.div
-          style={{ opacity: textOpacity, y: textY }}
-          className="absolute inset-0 z-20 flex items-start md:items-center pt-24 md:pt-0 pointer-events-none"
-        >
-          <div className="container mx-auto px-6 md:px-8">
-            <div className="max-w-6xl mx-auto">
-              <div className="max-w-md lg:max-w-sm xl:max-w-md text-center md:text-left mx-auto md:mx-0 pointer-events-auto">
-                <p className="font-display text-xs uppercase tracking-[0.35em] text-primary mb-4">{t("dog.eyebrow")}</p>
-                <motion.p style={{ rotate: handRotate }} className="font-hand text-4xl md:text-6xl text-brand-orange mb-3 origin-left">
-                  {t("dog.hand")}
-                </motion.p>
-                <h2 className="font-serif uppercase text-4xl md:text-6xl leading-[0.95] text-foreground mb-5">
-                  {t("dog.title")}
-                </h2>
-                <p className="hidden md:block text-muted-foreground text-lg leading-relaxed mb-6">{t("dog.text")}</p>
-                <p className="hidden md:flex items-center gap-2 font-hand text-2xl text-brand-bordo">
-                  <PawPrint className="h-5 w-5" /> {t("dog.sign")}
-                </p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
       </div>
     </section>
-  );
-};
-
-const Paw = ({
-  progress,
-  left,
-  top,
-  at,
-  r,
-}: {
-  progress: ReturnType<typeof useSpring>;
-  left: string;
-  top: string;
-  at: number;
-  r: number;
-}) => {
-  const opacity = useTransform(progress, [at, at + 0.03, at + 0.18, at + 0.24], [0, 0.6, 0.6, 0]);
-  const scale = useTransform(progress, [at, at + 0.04], [0.4, 1]);
-  return (
-    <motion.span style={{ left, top, opacity, scale, rotate: r }} className="absolute z-0 text-brand-mustard">
-      <PawPrint className="h-8 w-8 md:h-10 md:w-10" />
-    </motion.span>
   );
 };
 

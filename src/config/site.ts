@@ -27,6 +27,9 @@ export const siteConfig = {
   
   // Número de WhatsApp (con código de país)
   whatsappNumber: "5491124003293",
+
+  // Instagram
+  instagramUrl: "https://www.instagram.com/losburritosdedulcinea/",
   
   // Códigos postales permitidos
   // Códigos postales con envío GRATIS

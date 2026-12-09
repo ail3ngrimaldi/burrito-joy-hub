@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Plus, Minus, Trash2, MessageCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useProductStock, getStockForProduct } from "@/hooks/useProductStock";
 import { useI18n } from "@/contexts/I18nContext";
 import OrderFormModal, { type OrderFormData } from "./OrderFormModal";
+import { lockScroll, unlockScroll } from "@/lib/scroll";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -21,6 +22,22 @@ const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
   const [orderData, setOrderData] = useState<OrderFormData | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const { data: stockMap, isLoading: isLoadingStock } = useProductStock();
+
+  // Mientras el carrito está abierto, la página de fondo no scrollea
+  useEffect(() => {
+    if (!isOpen) return;
+    lockScroll();
+    return () => unlockScroll();
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
 
   const getSizeLabel = (size: "M" | "L") => size === "M" ? "REGULAR" : "XL";
   const unitLabel = (n: number) => n === 1 ? t("cart.unit.singular") : t("cart.unit.plural");
@@ -153,16 +170,19 @@ ${t("wa.total")}: ${totalItems} ${unitLabel(totalItems)} - $${orderTotal.toLocal
     <>
       <div
         data-lenis-prevent
-        className="fixed inset-0 bg-foreground/50 backdrop-blur-sm z-50 animate-fade-in"
+        className="fixed inset-0 bg-brand-bordo/40 z-[60] animate-fade-in"
         onClick={onClose}
       >
         <div
-          className="absolute right-0 top-0 h-full w-full max-w-md bg-card shadow-2xl animate-slide-in-right flex flex-col"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("cart.title")}
+          className="absolute right-0 top-0 h-full w-full max-w-md bg-background shadow-2xl animate-slide-in-right flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-border">
-            <h2 className="font-display text-2xl font-bold text-foreground">
+            <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-foreground">
               {t("cart.title")}
             </h2>
             <button
@@ -188,16 +208,16 @@ ${t("wa.total")}: ${totalItems} ${unitLabel(totalItems)} - $${orderTotal.toLocal
                   return (
                     <div
                       key={`${item.productId}-${item.size}-${item.variant || ""}`}
-                      className="flex items-center gap-4 p-4 bg-muted/50 rounded-xl"
+                      className="flex items-center gap-4 p-4 bg-card border border-border/70 rounded-2xl"
                     >
                       <div className="flex-1">
-                        <h4 className="font-semibold text-foreground">
+                        <h4 className="font-display font-semibold text-foreground">
                           {item.productName}
                         </h4>
                         <p className="text-sm text-muted-foreground">
                           {getSizeLabel(item.size)}
                         </p>
-                        <p className="text-primary font-bold">
+                        <p className="text-brand-orange font-display font-bold">
                           ${(item.price * item.quantity).toLocaleString("es-AR")}
                         </p>
                       </div>
@@ -257,7 +277,7 @@ ${t("wa.total")}: ${totalItems} ${unitLabel(totalItems)} - $${orderTotal.toLocal
               <Button
                 variant="whatsapp"
                 size="lg"
-                className="w-full gap-2"
+                className="w-full gap-2 rounded-full"
                 onClick={handleOrderClick}
               >
                 <MessageCircle className="w-5 h-5" />

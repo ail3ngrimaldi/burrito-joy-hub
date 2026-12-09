@@ -21,6 +21,10 @@ interface CartContextType {
   markCartConverted: () => Promise<void>;
   totalItems: number;
   totalPrice: number;
+  /** Panel del carrito (se abre desde el navbar o al agregar productos) */
+  isCartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -39,6 +43,7 @@ const getOrCreateSessionId = (): string => {
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const sessionIdRef = useRef<string>("");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasTrackedRef = useRef(false);
@@ -88,9 +93,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       );
 
       if (existingIndex >= 0) {
-        const updated = [...prev];
-        updated[existingIndex].quantity += quantity;
-        return updated;
+        return prev.map((item, i) =>
+          i === existingIndex ? { ...item, quantity: item.quantity + quantity } : item
+        );
       }
 
       return [...prev, { ...newItem, quantity }];
@@ -151,6 +156,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         markCartConverted,
         totalItems,
         totalPrice,
+        isCartOpen,
+        openCart: () => setIsCartOpen(true),
+        closeCart: () => setIsCartOpen(false),
       }}
     >
       {children}

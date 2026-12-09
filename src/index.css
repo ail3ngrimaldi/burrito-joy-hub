@@ -168,6 +168,31 @@
   }
 }
 
+@layer components {
+  /* Títulos grandes (equivalente web de Lotus Eater Sans) */
+  .heading-xl {
+    @apply font-display font-extrabold uppercase leading-[0.92] tracking-[-0.02em];
+    font-size: clamp(2.4rem, 5.2vw, 5rem);
+  }
+  .heading-lg {
+    @apply font-display font-extrabold uppercase leading-[0.95] tracking-[-0.02em];
+    font-size: clamp(2.1rem, 4.6vw, 4.2rem);
+  }
+  /* Detalles chicos en minúscula (equivalente web de Aileron) */
+  .eyebrow {
+    @apply font-sans text-[0.8rem] font-medium lowercase tracking-[0.08em];
+  }
+  /* Fondo blanco tipo estudio para las fotos de producto */
+  .studio-bg {
+    background:
+      radial-gradient(120% 85% at 50% 38%, #ffffff 0%, #f8f7f5 45%, #eceae6 100%);
+  }
+  /* Sombra de apoyo debajo del burrito (como en una foto de estudio) */
+  .studio-shadow {
+    background: radial-gradient(closest-side, rgba(60, 30, 10, 0.28), rgba(60, 30, 10, 0.1) 55%, transparent 100%);
+  }
+}
+
 @layer utilities {
   .animate-float {
     animation: float 6s ease-in-out infinite;

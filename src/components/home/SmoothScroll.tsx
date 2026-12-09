@@ -2,15 +2,18 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { prefersReducedMotion, setLenis } from "@/lib/scroll";
 
-/** Activa el scroll suave (Lenis) mientras la home está montada. */
+/**
+ * Scroll suave (Lenis) mientras la home está montada.
+ * Configurado para acompañar la rueda sin "flotar" demasiado: menos inercia = menos mareo.
+ */
 const SmoothScroll = () => {
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.12,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1,
     });
     setLenis(lenis);
 

@@ -1,107 +1,81 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { MessageCircle, Snowflake, Truck, UtensilsCrossed } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import { ArrowUpRight, Clock, Flame, Snowflake, UtensilsCrossed } from "lucide-react";
 import { useI18n } from "@/contexts/I18nContext";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Reveal, SplitTitle } from "./motion";
-import carneDesmechada from "@/assets/burritos/carne-desmechada.webp";
+import type { TranslationKey } from "@/i18n/translations";
+import { WhatsAppIcon, whatsappLink } from "@/components/FloatingWhatsApp";
+import SectionHeading from "./SectionHeading";
+import { Reveal } from "./motion";
 
-const colors = ["bg-brand-cream text-brand-bordo", "bg-brand-mustard text-brand-cream", "bg-brand-orange text-brand-cream", "bg-brand-blue text-brand-cream"];
+const STEPS: { icon: typeof Flame; key: "1" | "2" | "3" }[] = [
+  { icon: Snowflake, key: "1" },
+  { icon: Flame, key: "2" },
+  { icon: UtensilsCrossed, key: "3" },
+];
 
-/** "Cómo funciona": en desktop la sección queda fija y los pasos se deslizan en horizontal. */
+/** 04 / Cómo se prepara: tres pasos unidos por una línea que se dibuja al bajar. */
 const HowItWorks = () => {
   const { t } = useI18n();
-  const isMobile = useIsMobile();
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [distance, setDistance] = useState(0);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      if (!trackRef.current) return;
-      setDistance(Math.max(0, trackRef.current.scrollWidth - window.innerWidth));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [isMobile]);
-
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
-  const x = useTransform(p, [0, 1], [0, -distance]);
-  const burritoRotate = useTransform(p, [0, 1], [0, 300]);
-  const progressBar = useTransform(p, [0, 1], [0, 1]);
-
-  const steps = [
-    { icon: UtensilsCrossed, title: t("how.1.title"), text: t("how.1.text") },
-    { icon: MessageCircle, title: t("how.2.title"), text: t("how.2.text") },
-    { icon: Truck, title: t("how.3.title"), text: t("how.3.text") },
-    { icon: Snowflake, title: t("how.4.title"), text: t("how.4.text") },
-  ];
-
-  const StepCard = ({ s, i }: { s: (typeof steps)[number]; i: number }) => (
-    <div
-      className={`group relative flex h-[22rem] md:h-[28rem] w-full md:w-[26rem] shrink-0 flex-col justify-between rounded-[2rem] p-8 md:p-10 ${colors[i]} transition-transform duration-500 hover:-rotate-1 hover:-translate-y-2`}
-    >
-      <div className="flex items-start justify-between">
-        <span className="font-serif text-8xl md:text-9xl leading-none opacity-40">{i + 1}</span>
-        <s.icon className="h-8 w-8 transition-transform duration-500 group-hover:scale-125 group-hover:rotate-12" />
-      </div>
-      <div>
-        <h3 className="font-display text-3xl md:text-4xl font-bold uppercase mb-3">{s.title}</h3>
-        <p className="text-base md:text-lg leading-relaxed opacity-90">{s.text}</p>
-      </div>
-    </div>
-  );
-
-  if (isMobile) {
-    return (
-      <section id="como-funciona" className="relative bg-brand-brown text-brand-cream py-24 overflow-hidden">
-        <div className="px-6">
-          <Reveal>
-            <p className="font-display text-xs uppercase tracking-[0.35em] text-brand-mustard mb-4">{t("how.eyebrow")}</p>
-          </Reveal>
-          <SplitTitle text={t("how.title")} className="font-serif uppercase text-6xl leading-[0.9] mb-12" />
-          <div className="flex flex-col gap-6">
-            {steps.map((s, i) => (
-              <Reveal key={i} delay={0.05 * i}>
-                <StepCard s={s} i={i} />
-              </Reveal>
-            ))}
-          </div>
-          <p className="font-hand text-4xl text-brand-mustard text-center mt-10">{t("how.note")}</p>
-        </div>
-      </section>
-    );
-  }
+  const reduce = useReducedMotion();
+  const stepsRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: stepsRef, offset: ["start 85%", "end 60%"] });
+  const lineScale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0, 1]);
 
   return (
-    <section ref={sectionRef} id="como-funciona" className="relative h-[320vh] bg-brand-brown text-brand-cream">
-      <div className="grain sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
-        <motion.div ref={trackRef} style={{ x }} className="flex items-center gap-10 pl-[8vw] pr-[8vw] will-change-transform">
-          <div className="w-[34rem] shrink-0 pr-8">
-            <p className="font-display text-xs uppercase tracking-[0.35em] text-brand-mustard mb-6">{t("how.eyebrow")}</p>
-            <SplitTitle text={t("how.title")} className="font-serif uppercase text-8xl lg:text-9xl leading-[0.85] mb-8" />
-            <motion.img
-              src={carneDesmechada}
-              alt=""
-              aria-hidden
-              style={{ rotate: burritoRotate }}
-              className="w-64 drop-shadow-[0_30px_30px_rgba(0,0,0,0.4)]"
-            />
-          </div>
-          {steps.map((s, i) => (
-            <StepCard key={i} s={s} i={i} />
-          ))}
-          <div className="w-[22rem] shrink-0 flex items-center justify-center">
-            <p className="font-hand text-7xl text-brand-mustard -rotate-6">{t("how.note")}</p>
-          </div>
-        </motion.div>
+    <section id="como-se-prepara" className="bg-secondary py-24 md:py-32">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
+        <SectionHeading
+          eyebrow={t("prep.eyebrow")}
+          line1={t("prep.title1")}
+          line2={t("prep.title2")}
+          aside={<p className="text-[0.95rem] leading-relaxed">{t("prep.aside")}</p>}
+        />
 
-        {/* Barra de progreso */}
-        <div className="absolute bottom-12 left-[8vw] right-[8vw] h-px bg-brand-cream/20">
-          <motion.div style={{ scaleX: progressBar }} className="h-full origin-left bg-brand-mustard" />
+        <div ref={stepsRef} className="relative mt-14 grid gap-12 md:mt-20 md:grid-cols-3 md:gap-8">
+          {/* Línea que une los pasos (desktop) */}
+          <div aria-hidden className="absolute left-8 right-[calc(33.333%-3.333rem)] top-8 hidden h-px bg-foreground/15 md:block">
+            <motion.div style={{ scaleX: lineScale }} className="h-full origin-left bg-brand-orange" />
+          </div>
+
+          {STEPS.map(({ icon: Icon, key }, i) => (
+            <Reveal key={key} delay={i * 0.12}>
+              <div className="relative">
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-background text-brand-orange shadow-[0_10px_30px_-18px_rgba(110,2,4,0.5)]">
+                  <Icon className="h-7 w-7" strokeWidth={1.6} />
+                </div>
+                <p className="eyebrow mt-7 text-brand-orange">0{key}</p>
+                <h3 className="mt-2 font-display text-3xl font-extrabold uppercase leading-none tracking-tight text-foreground md:text-4xl">
+                  {t(`prep.${key}.title` as TranslationKey)}
+                </h3>
+                <p className="mt-4 max-w-xs text-[0.95rem] leading-relaxed text-muted-foreground">
+                  {t(`prep.${key}.text` as TranslationKey)}
+                </p>
+                <p className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1.5 text-xs font-medium text-foreground/80">
+                  <Clock className="h-3.5 w-3.5 text-brand-orange" />
+                  {t(`prep.${key}.foot` as TranslationKey)}
+                </p>
+              </div>
+            </Reveal>
+          ))}
         </div>
+
+        <Reveal delay={0.1}>
+          <a
+            href={whatsappLink(t("wa.consult"))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-16 flex items-center gap-4 rounded-[1.5rem] bg-background p-4 pr-5 transition-colors hover:bg-card md:mt-20 md:p-5 md:pr-7"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-burrito-green text-white">
+              <WhatsAppIcon className="h-5 w-5" />
+            </span>
+            <span className="flex-1 text-sm leading-snug text-foreground/85 md:text-[0.95rem]">{t("prep.tip")}</span>
+            <span className="hidden items-center gap-1 text-sm font-semibold text-foreground sm:flex">
+              {t("cta.whatsapp")}
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
+          </a>
+        </Reveal>
       </div>
     </section>
   );
