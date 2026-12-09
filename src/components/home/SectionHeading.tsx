@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
-import { LineReveal, Reveal } from "./motion";
+import { HandUnderline, LineReveal, Reveal } from "./motion";
 
 interface SectionHeadingProps {
-  /** Ej: "01 / la carta" */
   eyebrow: string;
   line1: string;
   line2?: string;
-  /** light = sobre fondo manteca · dark = sobre fondo bordo */
+  /** Frase en letra manuscrita debajo del título (subrayada a mano) */
+  hand?: string;
+  /** light = sobre fondo manteca · dark = sobre fondo bordo o marrón */
   tone?: "light" | "dark";
   /** Texto o elemento que acompaña al título a la derecha (desktop) */
   aside?: ReactNode;
@@ -16,11 +17,15 @@ interface SectionHeadingProps {
   className?: string;
 }
 
-/** Encabezado de sección al estilo Sanoa: número + título en dos líneas (la segunda en color). */
+/**
+ * Encabezado de sección: título fino en mayúscula (Le Jour Serif → Italiana)
+ * en dos líneas, la segunda en color, con detalles chicos y frases a mano.
+ */
 const SectionHeading = ({
   eyebrow,
   line1,
   line2,
+  hand,
   tone = "light",
   aside,
   align = "left",
@@ -37,12 +42,9 @@ const SectionHeading = ({
         centered ? "items-center text-center" : "lg:flex-row lg:items-end lg:justify-between"
       } ${className}`}
     >
-      <div className={centered ? "max-w-4xl" : "max-w-[60rem]"}>
+      <div className={centered ? "max-w-[78rem]" : "max-w-[64rem]"}>
         <Reveal y={12}>
-          <p className={`eyebrow mb-5 flex items-center gap-2 ${centered ? "justify-center" : ""} ${dark ? "text-brand-cream/70" : "text-brand-orange"}`}>
-            <span className={`inline-block h-1.5 w-1.5 rounded-full ${dark ? "bg-brand-mustard" : "bg-brand-orange"}`} />
-            {eyebrow}
-          </p>
+          <p className={`eyebrow mb-5 ${dark ? "text-brand-mustard" : "text-brand-orange"}`}>{eyebrow}</p>
         </Reveal>
         <Tag className={size === "xl" ? "heading-xl" : "heading-lg"}>
           <LineReveal className={dark ? "text-brand-cream" : "text-foreground"}>{line1}</LineReveal>
@@ -52,6 +54,12 @@ const SectionHeading = ({
             </LineReveal>
           )}
         </Tag>
+        {hand && (
+          <Reveal delay={0.25} className="relative mt-5 inline-block md:mt-7">
+            <span className={`font-hand text-2xl md:text-3xl ${dark ? "text-brand-cream" : "text-brand-orange"}`}>{hand}</span>
+            <HandUnderline className="absolute -bottom-2 left-0 h-3 w-full text-brand-mustard" />
+          </Reveal>
+        )}
       </div>
       {aside && (
         <Reveal delay={0.15} className={`${centered ? "max-w-xl" : "max-w-md lg:max-w-sm lg:shrink-0 lg:pb-2"} ${dark ? "text-brand-cream/75" : "text-muted-foreground"}`}>

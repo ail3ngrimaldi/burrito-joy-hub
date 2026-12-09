@@ -246,12 +246,20 @@ export const customSizeWeights: Record<string, Partial<Record<ProductSize, strin
 // ==========================================
 
 // Importar imágenes
+// burritos/ = recortes (sin fondo) para detalles decorativos
+// fotos/    = fotos originales, sin retocar, que se muestran en la carta
 import imgBondioCheddar from "@/assets/burritos/bondiocheddar.webp";
 import imgPolloPalta from "@/assets/burritos/pollo-palta.webp";
 import imgHoneyPin from "@/assets/burritos/pollo-espinaca.webp";
 import imgCarneDesm from "@/assets/burritos/carne-desmechada.webp";
 import imgBologn from "@/assets/burritos/bolognesa.webp";
 import imgVeggie from "@/assets/burritos/veggie.webp";
+import fotoBondioCheddar from "@/assets/fotos/bondiocheddar.webp";
+import fotoPolloPalta from "@/assets/fotos/mexican-chicken.webp";
+import fotoHoneyPin from "@/assets/fotos/pollo-honeypinaca.webp";
+import fotoCarneDesm from "@/assets/fotos/the-bear.webp";
+import fotoBologn from "@/assets/fotos/bolognesa.webp";
+import fotoVeggie from "@/assets/fotos/veggie.webp";
 
 export interface ProductVariant {
   id: string;
@@ -262,7 +270,10 @@ export interface Product {
   id: string;
   name: string;
   description: string;
+  // Recorte del burrito (sin fondo)
   image: string;
+  // Foto original (sin retocar) que se muestra en la carta
+  photo?: string;
   available: boolean;
   // Si es true, el producto solo se vende en tamaño M (REGULAR)
   singleSize?: boolean;
@@ -293,6 +304,7 @@ export const products: Product[] = [
     name: "Bondiocheddar",
     description: "Bondiola desmechada cocinada a fuego lento, con cebolla caramelizada, zanahorias en cubo y cheddar fundido. Contundente e irresistible.",
     image: imgBondioCheddar,
+    photo: fotoBondioCheddar,
     available: true,
     prices: {
       M: 10000,
@@ -308,6 +320,7 @@ export const products: Product[] = [
     name: "Pollo Palta",
     description: "Suprema en cubos sazonada mezclada con cebolla y morrón salteados, palta embebida en aceite, limón y queso fresco. Fresco y sabroso.",
     image: imgPolloPalta,
+    photo: fotoPolloPalta,
     available: true,
     prices: {
       M: 10000,
@@ -332,6 +345,7 @@ export const products: Product[] = [
     name: "Bolognesa",
     description: "Carne picada baja en grasa con salsa bolognesa casera, ricota baja en grasas procesada, muzzarella fundida y especias. Proteína y calorías en su medida justa.",
     image: imgBologn,
+    photo: fotoBologn,
     available: true,
     prices: {
       M: 10000,
@@ -347,6 +361,7 @@ export const products: Product[] = [
     name: "Carne desmechada",
     description: "Roast beef desmechado, mezclado en salsa robert con cebolla y morron salteados más muzzarella fundida. Clásico que no falla.",
     image: imgCarneDesm,
+    photo: fotoCarneDesm,
     available: true,
     prices: {
       M: 10000,
@@ -362,6 +377,7 @@ export const products: Product[] = [
     name: "Pollo espinaca",
     description: "Suprema en cubos mezclada en espinaca, queso crema, miel, cebolla caramelizada y queso fresco. Dulce y cremoso.",
     image: imgHoneyPin,
+    photo: fotoHoneyPin,
     available: true,
     prices: {
       M: 10000,
@@ -377,6 +393,7 @@ export const products: Product[] = [
     name: "Bolognesa Veggie",
     description: "Salsa Bolognesa hecha con soja texturizada, cebolla, morrón, zanahoria, apio y queso fresco. Italiano, delicioso y cruelty free.",
     image: imgVeggie,
+    photo: fotoVeggie,
     available: true,
     prices: {
       M: 6000,

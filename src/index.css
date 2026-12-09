@@ -169,20 +169,20 @@
 }
 
 @layer components {
-  /* Títulos grandes (equivalente web de Lotus Eater Sans) */
+  /* Títulos (equivalente web de Le Jour Serif): finos, en mayúscula, la segunda línea en color */
   .heading-xl {
-    @apply font-display font-extrabold uppercase leading-[0.92] tracking-[-0.02em];
-    font-size: clamp(2.4rem, 5.2vw, 5rem);
+    @apply font-serif font-normal uppercase leading-[0.9] tracking-[0.01em];
+    font-size: clamp(2.9rem, 7vw, 7rem);
   }
   .heading-lg {
-    @apply font-display font-extrabold uppercase leading-[0.95] tracking-[-0.02em];
-    font-size: clamp(2.1rem, 4.6vw, 4.2rem);
+    @apply font-serif font-normal uppercase leading-[0.92] tracking-[0.01em];
+    font-size: clamp(2.6rem, 5.4vw, 5.4rem);
   }
-  /* Detalles chicos en minúscula (equivalente web de Aileron) */
+  /* Detalles chicos (Lotus Eater Sans → Lexend) en mayúscula y bien espaciados */
   .eyebrow {
-    @apply font-sans text-[0.8rem] font-medium lowercase tracking-[0.08em];
+    @apply font-display text-[0.7rem] font-medium uppercase tracking-[0.3em];
   }
-  /* Fondo blanco tipo estudio para las fotos de producto */
+  /* Fondo blanco tipo estudio (detrás de los recortes decorativos) */
   .studio-bg {
     background:
       radial-gradient(120% 85% at 50% 38%, #ffffff 0%, #f8f7f5 45%, #eceae6 100%);

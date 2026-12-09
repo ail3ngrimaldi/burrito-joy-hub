@@ -31,7 +31,7 @@ const ValueProposition = () => {
                   href={whatsappLink(t("wa.consult"))}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-burrito-green px-5 py-3 text-sm font-semibold text-white transition-transform duration-300 hover:-translate-y-0.5"
+                  className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-burrito-green px-6 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.16em] text-white transition-transform duration-300 hover:-translate-y-0.5"
                 >
                   <WhatsAppIcon className="h-4 w-4" />
                   {t("faq.writeWhatsapp")}
@@ -70,7 +70,7 @@ const ValueProposition = () => {
             />
             <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
               <div className="max-w-xl">
-                <h3 className="font-display text-3xl font-extrabold uppercase leading-none tracking-tight md:text-5xl">
+                <h3 className="font-serif text-4xl uppercase leading-[0.95] md:text-6xl">
                   {t("wholesale.title")}
                 </h3>
                 <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-brand-cream/80">{t("wholesale.text")}</p>
@@ -79,7 +79,7 @@ const ValueProposition = () => {
                 href={whatsappLink(t("wholesale.wa"))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-cream px-6 py-3.5 text-sm font-semibold text-brand-brown transition-colors hover:bg-brand-mustard hover:text-brand-cream md:self-center"
+                className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-cream px-7 py-4 font-display text-xs font-semibold uppercase tracking-[0.16em] text-brand-brown transition-colors hover:bg-brand-mustard hover:text-brand-cream md:self-center"
               >
                 {t("wholesale.cta")}
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

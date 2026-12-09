@@ -1,58 +1,66 @@
-import { Star } from "lucide-react";
+import { motion, useReducedMotion, useTransform } from "framer-motion";
+import { Quote } from "lucide-react";
 import { useI18n } from "@/contexts/I18nContext";
 import type { TranslationKey } from "@/i18n/translations";
 import SectionHeading from "./home/SectionHeading";
-import { Reveal } from "./home/motion";
+import { Reveal, useElementProgress } from "./home/motion";
 
-const TESTIMONIALS: { key: TranslationKey; author: string }[] = [
-  { key: "testimonials.t1", author: "Alan" },
-  { key: "testimonials.t2", author: "Carlita" },
-  { key: "testimonials.t3", author: "Gastón" },
+const TESTIMONIALS: { key: TranslationKey; author: string; rotate: number; speed: number; color: string }[] = [
+  { key: "testimonials.t1", author: "Alan", rotate: -3, speed: 40, color: "bg-brand-cream text-brand-bordo" },
+  { key: "testimonials.t2", author: "Carlita", rotate: 2.5, speed: 90, color: "bg-brand-mustard text-brand-cream" },
+  { key: "testimonials.t3", author: "Gastón", rotate: -1.5, speed: 60, color: "bg-brand-orange text-brand-cream" },
 ];
 
-/** Opiniones reales de clientes, en tres cards tranquilas. */
+/** Opiniones: fondo bordó, tarjetas de colores inclinadas que se mueven a distinta velocidad. */
 const TestimonialsSection = () => {
   const { t } = useI18n();
+  const reduce = useReducedMotion();
+  const { ref, progress } = useElementProgress<HTMLElement>();
+  const ys = [
+    useTransform(progress, [0, 1], reduce ? [0, 0] : [TESTIMONIALS[0].speed, -TESTIMONIALS[0].speed]),
+    useTransform(progress, [0, 1], reduce ? [0, 0] : [TESTIMONIALS[1].speed, -TESTIMONIALS[1].speed]),
+    useTransform(progress, [0, 1], reduce ? [0, 0] : [TESTIMONIALS[2].speed, -TESTIMONIALS[2].speed]),
+  ];
+  // Título gigante de fondo que se desliza despacio
+  const bigX = useTransform(progress, [0, 1], reduce ? ["0%", "0%"] : ["6%", "-22%"]);
+  const bigTitle = `${t("testimonials.title1")} ${t("testimonials.title2")}`;
 
   return (
-    <section id="opiniones" className="bg-background py-24 md:py-32">
-      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
-        <SectionHeading eyebrow={t("testimonials.eyebrow")} line1={t("testimonials.title1")} line2={t("testimonials.title2")} />
+    <section ref={ref} id="opiniones" className="grain relative overflow-hidden bg-brand-bordo py-28 md:py-36">
+      <motion.p
+        aria-hidden
+        style={{ x: bigX }}
+        className="pointer-events-none absolute left-0 top-8 select-none whitespace-nowrap font-serif text-[8rem] uppercase leading-none text-brand-cream/[0.05] md:text-[15rem]"
+      >
+        {bigTitle} · {bigTitle}
+      </motion.p>
 
-        <div className="mt-14 grid gap-4 md:mt-20 md:grid-cols-3 md:gap-5">
-          {TESTIMONIALS.map((item, i) => {
-            const featured = i === 1;
-            return (
-              <Reveal key={item.author} delay={i * 0.1} className={featured ? "md:mt-12" : ""}>
-                <figure
-                  className={`flex h-full min-h-[280px] flex-col justify-between rounded-[1.75rem] p-7 md:min-h-[320px] md:p-9 ${
-                    featured ? "bg-brand-orange text-brand-cream" : "border border-border bg-card text-foreground"
-                  }`}
+      <div className="relative mx-auto max-w-[1400px] px-5 md:px-8">
+        <SectionHeading
+          tone="dark"
+          align="center"
+          eyebrow={t("testimonials.eyebrow")}
+          line1={t("testimonials.title1")}
+          line2={t("testimonials.title2")}
+        />
+
+        <div className="mx-auto mt-16 grid max-w-6xl gap-8 md:mt-24 md:grid-cols-3 md:gap-10">
+          {TESTIMONIALS.map((item, i) => (
+            <motion.div key={item.author} style={{ y: ys[i] }}>
+              <Reveal delay={i * 0.1}>
+                <motion.figure
+                  whileHover={{ rotate: 0, scale: 1.03 }}
+                  style={{ rotate: item.rotate }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className={`rounded-[2rem] p-8 shadow-2xl md:p-10 ${item.color}`}
                 >
-                  <div>
-                    <div className={`flex gap-1 ${featured ? "text-brand-cream" : "text-brand-mustard"}`} aria-label="5/5">
-                      {Array.from({ length: 5 }, (_, s) => (
-                        <Star key={s} className="h-4 w-4 fill-current" strokeWidth={0} />
-                      ))}
-                    </div>
-                    <blockquote className="mt-6 font-display text-xl font-semibold leading-snug tracking-tight md:text-[1.4rem]">
-                      “{t(item.key)}”
-                    </blockquote>
-                  </div>
-                  <figcaption className="mt-10 flex items-center gap-3">
-                    <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-extrabold ${
-                        featured ? "bg-brand-cream text-brand-orange" : "bg-brand-orange text-brand-cream"
-                      }`}
-                    >
-                      {item.author[0]}
-                    </span>
-                    <span className="text-sm font-semibold">{item.author}</span>
-                  </figcaption>
-                </figure>
+                  <Quote className="mb-6 h-8 w-8 opacity-60" />
+                  <blockquote className="mb-8 font-display text-lg leading-relaxed md:text-xl">“{t(item.key)}”</blockquote>
+                  <figcaption className="font-hand text-3xl">— {item.author.toLowerCase()}</figcaption>
+                </motion.figure>
               </Reveal>
-            );
-          })}
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

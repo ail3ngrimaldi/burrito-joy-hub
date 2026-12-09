@@ -9,18 +9,22 @@ export const setLenis = (lenis: Lenis | null) => {
 
 export const getLenis = () => lenisInstance;
 
-/** Alto del navbar fijo + barra de stock, para que las secciones no queden tapadas. */
-const HEADER_OFFSET = 96;
+/** Alto del navbar fijo, para que las secciones no queden tapadas. */
+const HEADER_OFFSET = 88;
 
-/** Scroll suave hacia una sección por id (usa Lenis si está activo). */
+/**
+ * Scroll suave hacia una sección por id (usa Lenis si está activo).
+ * Al bajar el navbar se esconde, así que solo dejamos margen cuando se sube.
+ */
 export const scrollToId = (id: string) => {
   const el = document.getElementById(id);
   if (!el) return;
+  const targetTop = el.getBoundingClientRect().top + window.scrollY;
+  const offset = targetTop > window.scrollY + 1 ? 0 : HEADER_OFFSET;
   if (lenisInstance) {
-    lenisInstance.scrollTo(el, { offset: -HEADER_OFFSET, duration: 1.4 });
+    lenisInstance.scrollTo(el, { offset: -offset, duration: 1.4 });
   } else {
-    const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-    window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    window.scrollTo({ top: targetTop - offset, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 };
 

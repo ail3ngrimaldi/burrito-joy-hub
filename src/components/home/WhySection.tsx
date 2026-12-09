@@ -1,5 +1,4 @@
 import { motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
-import { Snowflake } from "lucide-react";
 import { useI18n } from "@/contexts/I18nContext";
 import SectionHeading from "./SectionHeading";
 import { Reveal, useElementProgress } from "./motion";
@@ -12,6 +11,8 @@ import pollo4 from "@/assets/ingredients/pollo-4.webp";
 import cebolla1 from "@/assets/ingredients/cebolla-1.webp";
 import cebolla2 from "@/assets/ingredients/cebolla-2.webp";
 import polloPalta from "@/assets/burritos/pollo-palta.webp";
+import bondiocheddar from "@/assets/burritos/bondiocheddar.webp";
+import bolognesa from "@/assets/burritos/bolognesa.webp";
 
 // Pila de ingredientes de la card "Casero" (posiciones en % de la pila).
 // Cada pieza se mueve a su propia velocidad, así la pila "respira" al bajar.
@@ -50,115 +51,121 @@ const PileItem = ({
   );
 };
 
-/** 03 / Por qué Dulcinea: bento de cuatro cards, al estilo Sanoa. */
+/**
+ * Por qué Dulcinea: título centrado con la frase a mano y tres cards a lo ancho
+ * (la primera más ancha). Entran completas en una pantalla de notebook.
+ */
 const WhySection = () => {
   const { t } = useI18n();
   const reduce = useReducedMotion();
+  const section = useElementProgress<HTMLElement>();
   const cardA = useElementProgress();
   const cardC = useElementProgress();
-  const cardD = useElementProgress();
-  const flakeRotate = useTransform(cardC.progress, [0, 1], reduce ? [0, 0] : [-30, 60]);
-  const burritoY = useTransform(cardD.progress, [0, 1], reduce ? [0, 0] : [30, -30]);
-  const burritoRotate = useTransform(cardD.progress, [0, 1], reduce ? [-6, -6] : [-10, -2]);
+
+  // Burritos que flotan a los costados del título
+  const leftY = useTransform(section.progress, [0, 1], reduce ? [0, 0] : [120, -160]);
+  const leftR = useTransform(section.progress, [0, 1], reduce ? [-18, -18] : [-30, 6]);
+  const rightY = useTransform(section.progress, [0, 1], reduce ? [0, 0] : [180, -120]);
+  const rightR = useTransform(section.progress, [0, 1], reduce ? [16, 16] : [26, -10]);
+  const burritoY = useTransform(cardC.progress, [0, 1], reduce ? [0, 0] : [36, -36]);
+  const burritoR = useTransform(cardC.progress, [0, 1], reduce ? [-8, -8] : [-14, -2]);
 
   return (
-    <section id="por-que" className="bg-background py-24 md:py-32">
-      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
+    <section ref={section.ref} id="por-que" className="relative overflow-hidden bg-background py-24 md:py-32">
+      <motion.img
+        src={bondiocheddar}
+        alt=""
+        aria-hidden
+        style={{ y: leftY, rotate: leftR }}
+        className="pointer-events-none absolute -left-24 top-10 hidden w-64 opacity-95 md:block lg:-left-16 lg:w-80"
+      />
+      <motion.img
+        src={bolognesa}
+        alt=""
+        aria-hidden
+        style={{ y: rightY, rotate: rightR }}
+        className="pointer-events-none absolute -right-24 top-24 hidden w-60 opacity-95 md:block lg:-right-14 lg:w-72"
+      />
+
+      <div className="relative mx-auto max-w-[1400px] px-5 md:px-8">
         <SectionHeading
+          align="center"
+          size="lg"
           eyebrow={t("why.eyebrow")}
           line1={t("why.title1")}
           line2={t("why.title2")}
-          aside={<p className="text-[0.95rem] leading-relaxed">{t("why.aside")}</p>}
+          hand={t("why.note")}
         />
 
-        <div className="mt-14 grid gap-4 md:mt-20 md:gap-5 lg:grid-cols-12">
-          {/* A · Casero */}
-          <Reveal className="lg:col-span-7">
+        <div className="mt-12 grid gap-4 md:mt-16 md:gap-5 lg:grid-cols-[1.45fr_1fr_1fr]">
+          {/* Casero. Se nota. */}
+          <Reveal>
             <div
               ref={cardA.ref}
-              className="relative flex min-h-[440px] flex-col overflow-hidden rounded-[1.75rem] bg-brand-orange p-7 text-brand-cream md:min-h-[460px] md:p-10"
+              className="relative flex h-full min-h-[400px] flex-col overflow-hidden rounded-[1.75rem] bg-brand-orange p-7 text-brand-cream md:min-h-[440px] md:p-9 lg:h-[30rem] lg:min-h-0"
             >
               <div
                 aria-hidden
-                className="absolute -bottom-[6%] -right-[8%] aspect-square w-[82%] sm:w-[60%] md:-bottom-[4%] md:right-[2%] md:w-[52%]"
+                className="absolute -bottom-[8%] -right-[10%] aspect-square w-[80%] sm:w-[58%] md:-bottom-[6%] md:right-0 md:w-[50%] lg:-right-[4%] lg:w-[60%]"
               >
                 {PILE.map((item, i) => (
                   <PileItem key={i} progress={cardA.progress} {...item} />
                 ))}
               </div>
-              <div className="relative max-w-[15rem] md:max-w-[19rem]">
-                <h3 className="font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-5xl">
+              <div className="relative max-w-[15rem] md:max-w-[17rem]">
+                <h3 className="font-serif text-5xl uppercase leading-[0.9] md:text-6xl">
                   {t("why.a.title1")}
                   <br />
-                  <span className="text-brand-cream/70">{t("why.a.title2")}</span>
+                  <span className="text-brand-bordo">{t("why.a.title2")}</span>
                 </h3>
-                <p className="mt-4 text-[0.95rem] leading-relaxed text-brand-cream/85">{t("why.a.text")}</p>
+                <p className="mt-5 text-[0.95rem] leading-relaxed text-brand-cream/90">{t("why.a.text")}</p>
               </div>
             </div>
           </Reveal>
 
-          {/* B · Abundante */}
-          <Reveal delay={0.08} className="lg:col-span-5">
-            <div className="flex h-full min-h-[300px] flex-col justify-between rounded-[1.75rem] bg-secondary p-7 md:min-h-[460px] md:p-10">
-              <p className="font-display text-7xl font-extrabold leading-none tracking-tight text-brand-orange md:text-8xl">
-                {t("why.b.value")}
-              </p>
+          {/* Abundante de verdad */}
+          <Reveal delay={0.08}>
+            <div className="flex h-full min-h-[300px] flex-col justify-between rounded-[1.75rem] bg-secondary p-7 md:min-h-[380px] md:p-9 lg:h-[30rem] lg:min-h-0">
+              <div>
+                <p className="whitespace-nowrap font-serif text-7xl leading-none text-brand-orange md:text-8xl">{t("why.b.value")}</p>
+                <p className="eyebrow mt-3 text-foreground/55">{t("why.b.label1")}</p>
+                <div className="mt-7 flex items-end gap-4 border-t border-foreground/10 pt-6">
+                  <p className="whitespace-nowrap font-serif text-5xl leading-none text-brand-orange/75 md:text-6xl">
+                    {t("why.b.value2")}
+                  </p>
+                  <p className="eyebrow pb-1 text-foreground/55">{t("why.b.label2")}</p>
+                </div>
+              </div>
               <div className="mt-10">
-                <h3 className="font-display text-2xl font-extrabold uppercase leading-tight tracking-tight text-foreground md:text-3xl">
+                <h3 className="font-display text-xl font-bold uppercase leading-tight tracking-tight text-foreground md:text-2xl">
                   {t("why.b.title")}
                 </h3>
-                <p className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-muted-foreground">{t("why.b.text")}</p>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">{t("why.b.text")}</p>
               </div>
             </div>
           </Reveal>
 
-          {/* C · Freezer */}
-          <Reveal className="lg:col-span-5">
+          {/* 54 g de proteína */}
+          <Reveal delay={0.16}>
             <div
               ref={cardC.ref}
-              className="relative flex h-full min-h-[300px] flex-col justify-between overflow-hidden rounded-[1.75rem] bg-brand-bordo p-7 text-brand-cream md:min-h-[420px] md:p-10"
+              className="relative flex h-full min-h-[420px] flex-col justify-between overflow-hidden rounded-[1.75rem] bg-brand-bordo p-7 text-brand-cream md:min-h-[380px] md:p-9 lg:h-[30rem] lg:min-h-0"
             >
-              <motion.div style={{ rotate: flakeRotate }} className="absolute -right-10 -top-10 text-brand-mustard/90 md:-right-6 md:-top-6">
-                <Snowflake className="h-40 w-40 md:h-48 md:w-48" strokeWidth={1.25} />
-              </motion.div>
-              <p className="relative font-display text-6xl font-extrabold leading-none tracking-tight text-brand-cream md:text-7xl">
-                {t("why.c.value")}
-              </p>
-              <div className="relative mt-16">
-                <h3 className="font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-4xl">
-                  {t("why.c.title1")}
-                  <br />
-                  <span className="text-brand-mustard">{t("why.c.title2")}</span>
-                </h3>
-                <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-brand-cream/80">{t("why.c.text")}</p>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* D · Proteína */}
-          <Reveal delay={0.08} className="lg:col-span-7">
-            <div
-              ref={cardD.ref}
-              className="studio-bg relative flex h-full min-h-[420px] flex-col justify-between overflow-hidden rounded-[1.75rem] p-7 md:p-10"
-            >
-              <p className="relative font-display text-7xl font-extrabold leading-none tracking-tight text-brand-orange md:text-8xl">
+              <p className="relative whitespace-nowrap font-serif text-7xl leading-none text-brand-mustard md:text-8xl">
                 {t("why.d.value")}
               </p>
-              {/* En celular la foto va entre el número y el texto; desde md flota a la derecha */}
               <motion.div
-                style={{ y: burritoY, rotate: burritoRotate }}
-                className="pointer-events-none relative mx-auto my-6 w-[92%] max-w-[380px] md:absolute md:-right-[4%] md:top-[14%] md:mx-0 md:my-0 md:w-[52%] md:max-w-none"
+                aria-hidden
+                style={{ y: burritoY, rotate: burritoR }}
+                className="pointer-events-none absolute -right-[16%] top-[26%] w-[86%] max-w-[360px] md:top-[22%] lg:-right-[18%] lg:top-[24%] lg:w-[92%]"
               >
-                <div aria-hidden className="studio-shadow absolute -bottom-[6%] left-[10%] h-[18%] w-[80%]" />
-                <img src={polloPalta} alt="" aria-hidden loading="lazy" className="relative h-auto w-full" />
+                <img src={polloPalta} alt="" loading="lazy" className="h-auto w-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.45)]" />
               </motion.div>
-              <div className="relative max-w-xs md:mt-16">
-                <h3 className="font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-tight text-foreground md:text-4xl">
-                  {t("why.d.title1")}
-                  <br />
-                  <span className="text-brand-orange">{t("why.d.title2")}</span>
+              <div className="relative z-10">
+                <h3 className="font-display text-xl font-bold uppercase leading-tight tracking-tight md:text-2xl">
+                  {t("why.d.title1")} <span className="text-brand-mustard">{t("why.d.title2")}</span>
                 </h3>
-                <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-foreground">{t("why.d.text")}</p>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-brand-cream/80">{t("why.d.text")}</p>
               </div>
             </div>
           </Reveal>

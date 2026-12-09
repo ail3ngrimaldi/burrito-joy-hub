@@ -17,7 +17,17 @@ const HIDE_OVER = ["pack"];
 
 const FloatingWhatsApp = () => {
   const { t } = useI18n();
-  const [hidden, setHidden] = useState(false);
+  const [overSection, setOverSection] = useState(false);
+  // Arriba de todo el hero ya tiene sus botones (y en notebooks el flotante tapaba los datos)
+  const [atTop, setAtTop] = useState(true);
+  const hidden = overSection || atTop;
+
+  useEffect(() => {
+    const onScroll = () => setAtTop(window.scrollY < window.innerHeight * 0.3);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const els = HIDE_OVER.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
@@ -27,7 +37,7 @@ const FloatingWhatsApp = () => {
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
-        setHidden(visible.size > 0);
+        setOverSection(visible.size > 0);
       },
       { rootMargin: "-86% 0px -1% 0px" }
     );
@@ -42,7 +52,7 @@ const FloatingWhatsApp = () => {
       rel="noopener noreferrer"
       tabIndex={hidden ? -1 : undefined}
       aria-hidden={hidden || undefined}
-      className={`fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-burrito-green text-white shadow-lg ring-4 ring-background/60 transition-all duration-300 hover:-translate-y-1 ${
+      className={`fixed bottom-5 left-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-burrito-green text-white shadow-lg ring-4 ring-background/60 transition-all duration-300 hover:-translate-y-1 md:bottom-6 md:left-6 ${
         hidden ? "pointer-events-none translate-y-4 opacity-0" : "opacity-100"
       }`}
       aria-label={t("floating.whatsapp")}

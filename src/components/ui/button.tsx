@@ -17,6 +17,8 @@ const buttonVariants = cva(
         link: "text-foreground underline-offset-4 hover:underline",
         hero: "rounded-full bg-primary text-primary-foreground font-display font-semibold hover:bg-accent hover:-translate-y-0.5 hover:shadow-lg tracking-wide uppercase text-xs",
         cream: "rounded-full bg-brand-cream text-brand-bordo font-display font-semibold hover:bg-white hover:-translate-y-0.5 hover:shadow-lg tracking-wide uppercase text-xs",
+        creamOutline:
+          "rounded-full border border-brand-cream/70 bg-transparent text-brand-cream font-display font-semibold hover:bg-brand-cream hover:text-brand-bordo hover:-translate-y-0.5 tracking-wide uppercase text-xs",
         accent: "bg-accent text-accent-foreground hover:bg-accent/90",
         whatsapp: "bg-burrito-green text-accent-foreground hover:bg-burrito-green/90",
         quantity: "bg-muted text-foreground hover:bg-foreground hover:text-background w-10 h-10 p-0 rounded-full",

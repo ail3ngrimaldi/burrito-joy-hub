@@ -12,12 +12,15 @@ import { lockScroll, unlockScroll } from "@/lib/scroll";
 
 interface ProductModalProps {
   product: Product | null;
+  /** Tamaño y cantidad que ya se eligieron en la card */
+  initialSize?: ProductSize;
+  initialQuantity?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-/** Ventana de "Lo quiero": elegir queso, tamaño y cantidad, y sumar al carrito. */
-const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
+/** Ventana de "Lo quiero" (pollo palta): elegir el queso, ajustar tamaño y cantidad, y sumar al carrito. */
+const ProductModal = ({ product, initialSize = "M", initialQuantity = 1, open, onOpenChange }: ProductModalProps) => {
   const { t, lang } = useI18n();
   const { addItem, openCart } = useCart();
   const { data: stockMap, isLoading } = useProductStock();
@@ -38,13 +41,18 @@ const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
     [product, hasVariants, isLoading, stockMap]
   );
 
-  // Al abrir: queso con stock, tamaño con stock y cantidad 1
+  // Al abrir: respetamos el tamaño y la cantidad de la card, con un queso que tenga stock
   useEffect(() => {
     if (!open || !product) return;
-    const firstVariant = product.variants?.find((v) => sizes.some((s) => stockFor(v.id, s) > 0))?.id ?? product.variants?.[0]?.id;
+    const wanted = product.singleSize ? "M" : initialSize;
+    const firstVariant =
+      product.variants?.find((v) => stockFor(v.id, wanted) > 0)?.id ??
+      product.variants?.find((v) => sizes.some((s) => stockFor(v.id, s) > 0))?.id ??
+      product.variants?.[0]?.id;
+    const nextSize = stockFor(firstVariant, wanted) > 0 ? wanted : sizes.find((s) => stockFor(firstVariant, s) > 0) ?? wanted;
     setVariant(firstVariant);
-    setSize(stockFor(firstVariant, "M") > 0 || product.singleSize ? "M" : "L");
-    setQuantity(1);
+    setSize(nextSize);
+    setQuantity(Math.max(1, Math.min(initialQuantity, stockFor(firstVariant, nextSize) || 1)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, product?.id]);
 
@@ -120,11 +128,8 @@ const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
           data-lenis-prevent
           className="fixed left-[50%] top-[50%] z-[60] max-h-[92svh] w-[calc(100%-2rem)] max-w-[460px] translate-x-[-50%] translate-y-[-50%] overflow-y-auto rounded-[1.75rem] bg-background shadow-2xl duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]"
         >
-          <div className="studio-bg relative flex aspect-[16/10] items-center justify-center">
-            <div className="relative w-[74%]">
-              <div aria-hidden className="studio-shadow absolute -bottom-[7%] left-[10%] h-[18%] w-[80%]" />
-              <img src={product.image} alt={`Burrito ${name}`} className="relative h-auto w-full" />
-            </div>
+          <div className="relative aspect-[3/2] overflow-hidden bg-[#ececea]">
+            <img src={product.photo ?? product.image} alt={`Burrito ${name}`} className="h-full w-full object-cover" />
             <DialogPrimitive.Close
               className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-foreground shadow-sm transition-colors hover:bg-white"
               aria-label={t("modal.close")}
@@ -136,10 +141,10 @@ const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
           <div className="space-y-5 p-6">
             <div>
               <div className="flex items-start justify-between gap-4">
-                <DialogPrimitive.Title className="font-display text-2xl font-extrabold uppercase leading-none tracking-tight text-foreground">
+                <DialogPrimitive.Title className="font-display text-2xl font-bold uppercase leading-none tracking-tight text-foreground">
                   {name}
                 </DialogPrimitive.Title>
-                <p className="shrink-0 font-display text-lg font-bold leading-none text-foreground">
+                <p className="shrink-0 font-display text-lg font-bold leading-none text-brand-orange">
                   {formatPrice(price)} <span className="text-xs font-medium text-muted-foreground">{t("modal.each")}</span>
                 </p>
               </div>
@@ -233,7 +238,7 @@ const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
             <button
               onClick={handleAdd}
               disabled={currentStock === 0}
-              className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-bordo text-sm font-semibold text-brand-cream transition-colors hover:bg-brand-orange disabled:opacity-40"
+              className="group flex h-14 w-full items-center justify-center gap-3 rounded-full bg-brand-orange font-display text-[13px] font-semibold uppercase tracking-[0.2em] text-brand-cream shadow-[0_16px_32px_-14px_rgba(189,79,3,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-bordo disabled:opacity-40"
             >
               {currentStock === 0 ? t("menu.soldOut") : t("modal.add")}
               {currentStock > 0 && <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />}

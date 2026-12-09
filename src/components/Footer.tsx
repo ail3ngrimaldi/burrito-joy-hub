@@ -10,7 +10,7 @@ import doodlePerra from "@/assets/brand/doodle-perra.svg";
 const LINKS: { id: string; label: TranslationKey }[] = [
   { id: "productos", label: "nav.menu" },
   { id: "pack", label: "nav.pack" },
-  { id: "como-se-prepara", label: "nav.prep" },
+  { id: "como-funciona", label: "nav.how" },
   { id: "opiniones", label: "nav.reviews" },
   { id: "dulcinea", label: "nav.dulcinea" },
   { id: "faq", label: "nav.faq" },
@@ -20,7 +20,7 @@ const Footer = () => {
   const { t } = useI18n();
 
   return (
-    <footer className="bg-brand-bordo text-brand-cream">
+    <footer className="bg-brand-brown text-brand-cream">
       <div className="mx-auto max-w-[1400px] px-5 pt-20 md:px-8 md:pt-24">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -37,7 +37,7 @@ const Footer = () => {
                 <li key={link.id}>
                   <button
                     onClick={() => scrollToId(link.id)}
-                    className="text-brand-cream/75 transition-colors hover:text-brand-cream"
+                    className="font-display text-xs uppercase tracking-[0.2em] text-brand-cream/75 transition-colors hover:text-brand-cream"
                   >
                     {t(link.label)}
                   </button>
@@ -52,7 +52,7 @@ const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-cream/20 transition-colors hover:border-brand-cream hover:bg-brand-cream hover:text-brand-bordo"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-cream/20 transition-colors hover:border-brand-cream hover:bg-brand-cream hover:text-brand-brown"
             >
               <Instagram className="h-[18px] w-[18px]" />
             </a>
@@ -61,7 +61,7 @@ const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-cream/20 transition-colors hover:border-brand-cream hover:bg-brand-cream hover:text-brand-bordo"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-cream/20 transition-colors hover:border-brand-cream hover:bg-brand-cream hover:text-brand-brown"
             >
               <WhatsAppIcon className="h-[18px] w-[18px]" />
             </a>

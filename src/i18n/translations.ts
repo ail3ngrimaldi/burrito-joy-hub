@@ -28,7 +28,7 @@ export const translations = {
     "products.imageUnavailable": "Imagen no disponible",
 
     // FAQ
-    "faq.eyebrow": "antes de pedir",
+    "faq.eyebrow": "Antes de pedir",
     "faq.title1": "Todo lo que",
     "faq.title2": "necesitás saber.",
     "faq.aside": "¿Te quedó alguna duda? Escribinos por WhatsApp: del otro lado hay personas (y una perra).",
@@ -44,34 +44,26 @@ export const translations = {
     "faq.writeWhatsapp": "Escribinos por WhatsApp",
 
     // Testimonials
-    "testimonials.eyebrow": "palabra de cliente",
+    "testimonials.eyebrow": "Testimonios",
     "testimonials.title1": "Lo que dicen",
-    "testimonials.title2": "los que probaron.",
+    "testimonials.title2": "nuestros clientes.",
     "testimonials.t1": "La calidad de estos burritos. Son de otro level. Solo probé el de bondio. Masa crocante y supeeeer rellenos. Están excelentes.",
     "testimonials.t2": "SUBLIME el de carne desmechada, sublime, aplausos 👏",
     "testimonials.t3": "Sabía que cocinaban bien pero no sabía que tanto.",
 
-    // Barra de stock
-    "top.stock": "Quedan {n} burritos de esta tanda",
-    "top.stockShort": "{n} disponibles",
-    "top.stockChecking": "Verificando stock…",
-    "top.stockOut": "Tanda agotada · tomamos pedidos para la próxima",
-    "top.closes": "Pedidos hasta el jueves 18 h",
-    "top.closesIn": "cierra en",
-    "top.delivery": "Entrega: viernes {date}",
-
-    // Navbar (nuevo)
+    // Navbar (secciones)
     "nav.menu": "La carta",
     "nav.pack": "Armá tu pack",
-    "nav.prep": "Cómo se prepara",
+    "nav.how": "Cómo funciona",
     "nav.reviews": "Opiniones",
     "nav.dulcinea": "Dulcinea",
     "nav.cart": "Tu carrito",
 
     // Hero
-    "hero.eyebrow": "burritos congelados artesanales",
-    "hero.title.line1": "Stockeá el freezer,",
-    "hero.title.line2": "comé rico.",
+    "hero.eyebrow": "Burritos congelados artesanales",
+    "hero.title.line1": "Stockeá el",
+    "hero.title.line2": "freezer,",
+    "hero.title.line3": "comé rico.",
     "hero.subtitle": "Caseros, nutritivos y abundantes. Duran meses en el freezer. En minutos tenés un platazo.",
     "hero.cta": "Ver la carta",
     "hero.cta2": "Armá tu pack",
@@ -81,12 +73,7 @@ export const translations = {
     "hero.stat2.label": "y a comer",
     "hero.stat3.value": "3 meses",
     "hero.stat3.label": "en tu freezer",
-    "hero.badge": "hecho a mano · uno por uno · ",
-    "hero.note.title": "Envíos los viernes",
-    "hero.note.text": "Zona Norte y CABA. Pedidos hasta el jueves 18 h.",
-    "hero.footer.left": "zona norte · buenos aires",
-    "hero.footer.center": "bajá, te va a dar hambre",
-    "hero.footer.right": "hechos a mano, uno por uno",
+    "hero.scroll": "bajá, te va a tentar",
 
     // Marquee
     "marquee.1": "Listos en minutos",
@@ -97,10 +84,9 @@ export const translations = {
     "marquee.6": "Hechos a mano",
 
     // La carta
-    "menu.eyebrow": "01 / la carta",
-    "menu.title1": "Los que más",
-    "menu.title2": "te tientan.",
-    "menu.aside": "Seis gustos caseros en dos tamaños: regular (+350\u00a0g) y XL (+500\u00a0g). Masa tostada y relleno abundante.",
+    "menu.eyebrow": "Nuestros gustos",
+    "menu.title": "La carta",
+    "menu.subtitle": "Seis gustos, dos tamaños y un freezer feliz.",
     "menu.available": "Disponible",
     "menu.soldOut": "Sin stock",
     "menu.want": "Lo quiero",
@@ -118,7 +104,7 @@ export const translations = {
     "modal.close": "Cerrar",
 
     // Armá tu pack
-    "pack.eyebrow": "02 / tu semana, resuelta",
+    "pack.eyebrow": "Tu semana, resuelta",
     "pack.title1": "Armá tu pack.",
     "pack.title2": "Llená el freezer.",
     "pack.aside": "Elegí cuántos querés y repartilos entre tus gustos favoritos. El total siempre se mantiene.",
@@ -142,49 +128,48 @@ export const translations = {
     "pack.noStock": "sin stock",
     "pack.copied": "Copiamos tu pack para que lo compartas",
 
-    // Por qué Dulcinea (bento)
-    "why.eyebrow": "03 / por qué dulcinea",
+    // Por qué Dulcinea
+    "why.eyebrow": "Por qué Dulcinea",
     "why.title1": "Comida de verdad,",
-    "why.title2": "lista cuando vos.",
-    "why.aside": "Para los días en que querés comer rico y casero sin cocinar, sin lavar y sin pensar qué comer.",
+    "why.title2": "lista cuando vos estás listo.",
+    "why.note": "hechos a mano, uno por uno",
     "why.a.title1": "Casero.",
     "why.a.title2": "Se nota.",
     "why.a.text": "Ingredientes reales y recetas propias, hechas a mano en cada tanda.",
     "why.b.value": "+350\u00a0g",
+    "why.b.label1": "en regular",
+    "why.b.value2": "+500\u00a0g",
+    "why.b.label2": "en XL",
     "why.b.title": "Abundante de verdad.",
-    "why.b.text": "Más de 350\u00a0g en regular y más de 500\u00a0g en XL. Nadie se queda con hambre.",
-    "why.c.value": "3 meses",
-    "why.c.title1": "Tu freezer,",
-    "why.c.title2": "tu aliado.",
-    "why.c.text": "Duran hasta 3 meses congelados. Siempre hay un platazo esperándote.",
+    "why.b.text": "Un burrito es una comida completa, en serio. Nadie se queda con hambre.",
     "why.d.value": "54\u00a0g",
     "why.d.title1": "Proteína",
     "why.d.title2": "de la buena.",
     "why.d.text": "Hasta 54\u00a0g de proteína por burrito regular, para bancarte el día.",
 
-    // Cómo se prepara
-    "prep.eyebrow": "04 / así de simple",
-    "prep.title1": "Poco esfuerzo.",
-    "prep.title2": "Mucho sabor.",
-    "prep.aside": "Del freezer al plato en minutos. Así lo disfrutás mejor.",
-    "prep.1.title": "Descongelá.",
-    "prep.1.text": "Pasalo del freezer a la heladera unas horas antes.",
-    "prep.1.foot": "a tu tiempo",
-    "prep.2.title": "Dale calor.",
-    "prep.2.text": "Horno, airfryer o sartén, hasta que la masa quede doradita.",
-    "prep.2.foot": "≈ 5 min",
-    "prep.3.title": "Disfrutá.",
-    "prep.3.text": "Masa crocante y relleno bien caliente. Lo demás puede esperar.",
-    "prep.3.foot": "el mejor momento",
-    "prep.tip": "¿Dudas con tu horno o airfryer? Escribinos y te contamos cómo lo calentamos nosotros.",
+    // Cómo funciona
+    "how.eyebrow": "Cómo funciona",
+    "how.title1": "Así de",
+    "how.title2": "fácil.",
+    "how.1.title": "Elegí",
+    "how.1.text": "Armá tu pedido con tus gustos favoritos de la carta.",
+    "how.2.title": "Pedí",
+    "how.2.text": "Enviá tu pedido por WhatsApp. Tomamos pedidos hasta el jueves a las 18hs.",
+    "how.3.title": "Recibí",
+    "how.3.text": "Te lo llevamos el viernes, congelado, a Zona Norte y CABA.",
+    "how.4.title": "Disfrutá",
+    "how.4.text": "Guardalos en el freezer hasta 3 meses y calentalos cuando tengas hambre.",
+    "how.note": "y listo!",
 
     // Dulcinea
-    "dog.eyebrow": "la jefa de la cocina",
-    "dog.title1": "Ella es",
-    "dog.title2": "Dulcinea.",
-    "dog.hand": "la que le da nombre a todo esto",
-    "dog.text": "Supervisa cada tanda desde la puerta de la cocina, aprueba los olores y no se pierde ninguna entrega. Si nuestros burritos tienen tanto amor adentro, es en buena parte culpa suya.",
-    "dog.igCta": "Seguinos en Instagram",
+    "dog.eyebrow": "La jefa de la cocina",
+    "dog.hand": "ella es dulcinea",
+    "dog.title1": "Ni tu perro",
+    "dog.title2": "se resiste.",
+    "dog.text": "Dulcinea aprueba cada tanda con el olfato antes de que salga de la cocina. Avisamos: cuando calientes el tuyo, tu perro no te va a dejar en paz. Tranqui, el burrito es todo tuyo.",
+    "dog.sign": "con amor, dulcinea",
+    "dog.cta": "Quiero el mío",
+    "dog.alt": "Dulcinea, la perra cocker que le da nombre a Los Burritos de Dulcinea",
 
     // Mayoristas
     "wholesale.title": "¿Tenés un comercio?",
@@ -199,7 +184,7 @@ export const translations = {
     "cta.whatsapp": "Escribinos",
 
     // Footer (nuevo)
-    "footer.tagline": "burritos congelados artesanales",
+    "footer.tagline": "Burritos congelados artesanales",
     "footer.location": "Hechos a mano en Zona Norte · Buenos Aires",
     "footer.backToTop": "volver arriba",
 
@@ -299,7 +284,7 @@ export const translations = {
     "products.imageUnavailable": "Image unavailable",
 
     // FAQ
-    "faq.eyebrow": "before you order",
+    "faq.eyebrow": "Before you order",
     "faq.title1": "Everything you",
     "faq.title2": "need to know.",
     "faq.aside": "Still have questions? Message us on WhatsApp: there are real people (and a dog) on the other side.",
@@ -315,34 +300,26 @@ export const translations = {
     "faq.writeWhatsapp": "Message us on WhatsApp",
 
     // Testimonials
-    "testimonials.eyebrow": "customer word",
+    "testimonials.eyebrow": "Testimonials",
     "testimonials.title1": "What our",
     "testimonials.title2": "customers say.",
     "testimonials.t1": "The quality of these burritos. They're on another level. I only tried the bondio one. Crispy dough and suuuper stuffed. They're excellent.",
     "testimonials.t2": "SUBLIME the shredded beef one, sublime, applause 👏",
     "testimonials.t3": "I knew they cooked well but I didn't know how well.",
 
-    // Stock bar
-    "top.stock": "{n} burritos left in this batch",
-    "top.stockShort": "{n} available",
-    "top.stockChecking": "Checking stock…",
-    "top.stockOut": "Batch sold out · taking orders for the next one",
-    "top.closes": "Orders until Thursday 6 pm",
-    "top.closesIn": "closes in",
-    "top.delivery": "Delivery: Friday {date}",
-
-    // Navbar (new)
+    // Navbar (sections)
     "nav.menu": "Menu",
     "nav.pack": "Build your pack",
-    "nav.prep": "How to heat",
+    "nav.how": "How it works",
     "nav.reviews": "Reviews",
     "nav.dulcinea": "Dulcinea",
     "nav.cart": "Your cart",
 
     // Hero
-    "hero.eyebrow": "artisan frozen burritos",
-    "hero.title.line1": "Stock the freezer,",
-    "hero.title.line2": "eat well.",
+    "hero.eyebrow": "Artisan frozen burritos",
+    "hero.title.line1": "Stock the",
+    "hero.title.line2": "freezer,",
+    "hero.title.line3": "eat well.",
     "hero.subtitle": "Homemade, nutritious and generous. They last for months in the freezer. In minutes you have a feast.",
     "hero.cta": "See the menu",
     "hero.cta2": "Build your pack",
@@ -352,12 +329,7 @@ export const translations = {
     "hero.stat2.label": "and you eat",
     "hero.stat3.value": "3 months",
     "hero.stat3.label": "in your freezer",
-    "hero.badge": "handmade · one by one · ",
-    "hero.note.title": "Friday deliveries",
-    "hero.note.text": "North Zone and CABA. Orders until Thursday 6 pm.",
-    "hero.footer.left": "north zone · buenos aires",
-    "hero.footer.center": "scroll down, you'll get hungry",
-    "hero.footer.right": "handmade, one by one",
+    "hero.scroll": "scroll down, it'll tempt you",
 
     // Marquee
     "marquee.1": "Ready in minutes",
@@ -368,10 +340,9 @@ export const translations = {
     "marquee.6": "Handmade",
 
     // Menu
-    "menu.eyebrow": "01 / the menu",
-    "menu.title1": "The ones that",
-    "menu.title2": "tempt you most.",
-    "menu.aside": "Six homemade flavors in two sizes: regular (350\u00a0g+) and XL (500\u00a0g+). Toasted tortilla, generous filling.",
+    "menu.eyebrow": "Our flavors",
+    "menu.title": "The menu",
+    "menu.subtitle": "Six flavors, two sizes and a happy freezer.",
     "menu.available": "Available",
     "menu.soldOut": "Out of stock",
     "menu.want": "I want it",
@@ -389,7 +360,7 @@ export const translations = {
     "modal.close": "Close",
 
     // Build your pack
-    "pack.eyebrow": "02 / your week, sorted",
+    "pack.eyebrow": "Your week, sorted",
     "pack.title1": "Build your pack.",
     "pack.title2": "Fill the freezer.",
     "pack.aside": "Choose how many you want and split them among your favorite flavors. The total always stays the same.",
@@ -413,49 +384,48 @@ export const translations = {
     "pack.noStock": "out of stock",
     "pack.copied": "We copied your pack so you can share it",
 
-    // Why Dulcinea (bento)
-    "why.eyebrow": "03 / why dulcinea",
+    // Why Dulcinea
+    "why.eyebrow": "Why Dulcinea",
     "why.title1": "Real food,",
     "why.title2": "ready when you are.",
-    "why.aside": "For the days you want to eat something tasty and homemade without cooking, washing up or deciding what to eat.",
+    "why.note": "handmade, one by one",
     "why.a.title1": "Homemade.",
     "why.a.title2": "You can tell.",
     "why.a.text": "Real ingredients and our own recipes, handmade in every batch.",
     "why.b.value": "350\u00a0g+",
+    "why.b.label1": "regular size",
+    "why.b.value2": "500\u00a0g+",
+    "why.b.label2": "XL size",
     "why.b.title": "Truly generous.",
-    "why.b.text": "Over 350\u00a0g in regular and over 500\u00a0g in XL. Nobody leaves hungry.",
-    "why.c.value": "3 months",
-    "why.c.title1": "Your freezer,",
-    "why.c.title2": "your ally.",
-    "why.c.text": "They keep for up to 3 months frozen. There's always a great meal waiting for you.",
+    "why.b.text": "One burrito is a full meal, for real. Nobody leaves hungry.",
     "why.d.value": "54\u00a0g",
     "why.d.title1": "Protein",
     "why.d.title2": "that counts.",
     "why.d.text": "Up to 54\u00a0g of protein per regular burrito, to fuel your day.",
 
-    // How to heat
-    "prep.eyebrow": "04 / that simple",
-    "prep.title1": "Little effort.",
-    "prep.title2": "Lots of flavor.",
-    "prep.aside": "From freezer to plate in minutes. Here's how to enjoy it best.",
-    "prep.1.title": "Thaw.",
-    "prep.1.text": "Move it from the freezer to the fridge a few hours before.",
-    "prep.1.foot": "at your pace",
-    "prep.2.title": "Heat it up.",
-    "prep.2.text": "Oven, air fryer or pan, until the tortilla turns golden.",
-    "prep.2.foot": "≈ 5 min",
-    "prep.3.title": "Enjoy.",
-    "prep.3.text": "Crispy tortilla and a piping hot filling. Everything else can wait.",
-    "prep.3.foot": "the best moment",
-    "prep.tip": "Questions about your oven or air fryer? Message us and we'll tell you how we heat ours.",
+    // How it works
+    "how.eyebrow": "How it works",
+    "how.title1": "That",
+    "how.title2": "easy.",
+    "how.1.title": "Choose",
+    "how.1.text": "Build your order with your favorite flavors from the menu.",
+    "how.2.title": "Order",
+    "how.2.text": "Send your order via WhatsApp. We take orders until Thursday at 6pm.",
+    "how.3.title": "Receive",
+    "how.3.text": "We deliver on Friday, frozen, to North Zone and CABA.",
+    "how.4.title": "Enjoy",
+    "how.4.text": "Keep them in the freezer for up to 3 months and heat them up whenever you're hungry.",
+    "how.note": "that's it!",
 
     // Dulcinea
-    "dog.eyebrow": "head of the kitchen",
-    "dog.title1": "Meet",
-    "dog.title2": "Dulcinea.",
-    "dog.hand": "the one who gives this its name",
-    "dog.text": "She supervises every batch from the kitchen door, approves every smell and never misses a delivery. If our burritos have so much love inside, it's largely her fault.",
-    "dog.igCta": "Follow us on Instagram",
+    "dog.eyebrow": "The kitchen boss",
+    "dog.hand": "meet dulcinea",
+    "dog.title1": "Even your dog",
+    "dog.title2": "can't resist.",
+    "dog.text": "Dulcinea sniff-approves every batch before it leaves the kitchen. Fair warning: when you heat yours up, your dog won't leave you alone. Relax, the burrito is all yours.",
+    "dog.sign": "with love, dulcinea",
+    "dog.cta": "I want mine",
+    "dog.alt": "Dulcinea, the cocker spaniel behind Los Burritos de Dulcinea",
 
     // Wholesale
     "wholesale.title": "Do you run a business?",
@@ -470,7 +440,7 @@ export const translations = {
     "cta.whatsapp": "Message us",
 
     // Footer (new)
-    "footer.tagline": "artisan frozen burritos",
+    "footer.tagline": "Artisan frozen burritos",
     "footer.location": "Handmade in North Zone · Buenos Aires",
     "footer.backToTop": "back to top",
 

@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { motion, useScroll } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 
 /** Curva suave y sin rebote: todo entra despacio y se acomoda. */
 export const ease = [0.22, 1, 0.36, 1] as const;
@@ -54,6 +54,51 @@ export const LineReveal = ({
       {children}
     </motion.span>
   </motion.span>
+);
+
+/**
+ * Aparece a medida que se scrollea (no por tiempo): sube, se aclara y se acomoda
+ * mientras el elemento entra en pantalla. Ideal para cards.
+ */
+export const ScrollReveal = ({
+  children,
+  className,
+  y = 90,
+}: {
+  children: ReactNode;
+  className?: string;
+  y?: number;
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.62"] });
+  const p = useSpring(scrollYProgress, { stiffness: 70, damping: 22, mass: 0.6 });
+  const ty = useTransform(p, [0, 1], reduce ? [0, 0] : [y, 0]);
+  const opacity = useTransform(p, [0, 0.65], reduce ? [1, 1] : [0, 1]);
+  const scale = useTransform(p, [0, 1], reduce ? [1, 1] : [0.95, 1]);
+
+  return (
+    <motion.div ref={ref} style={{ y: ty, opacity, scale }} className={className}>
+      {children}
+    </motion.div>
+  );
+};
+
+/** Subrayado a mano que se "dibuja" al aparecer. */
+export const HandUnderline = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 300 20" preserveAspectRatio="none" className={className} aria-hidden>
+    <motion.path
+      d="M3 14 C 60 4, 120 4, 170 10 S 260 18, 297 6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      initial={{ pathLength: 0 }}
+      whileInView={{ pathLength: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 1.3, delay: 0.4, ease: "easeInOut" }}
+    />
+  </svg>
 );
 
 /** Devuelve el progreso de scroll (0→1) de un elemento mientras cruza la pantalla. */
