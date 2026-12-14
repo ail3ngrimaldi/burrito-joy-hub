@@ -15,13 +15,11 @@ export const translations = {
     "products.title": "Elegí los que más te tientan",
     "products.outOfStock": "Sin stock",
     "products.inProduction": "En producción",
-    "products.chooseCheese": "Elegí tu queso",
     "products.sold.out": "Agotado",
     "products.add": "Agregar",
     "products.added": "Listo",
     "products.lowStock": "Solo quedan {n} unidades",
-    "products.addedToCart": "{n}x {name} ({size}) agregado{plural} al carrito",
-    "products.selectCheese": "Seleccioná el tipo de queso",
+    "products.addedToCart": "{n}x {name} agregado{plural} al carrito",
     "products.onlyAvailable": "Solo hay {n} unidades disponibles",
     "products.kcal": "🔥 {n} kcal",
     "products.protein": "💪 {n}g proteína",
@@ -31,7 +29,7 @@ export const translations = {
     "faq.eyebrow": "Antes de pedir",
     "faq.title1": "Todo lo que",
     "faq.title2": "necesitás saber.",
-    "faq.aside": "¿Te quedó alguna duda? Escribinos por WhatsApp: del otro lado hay personas (y una perra).",
+    "faq.aside": "¿Te quedó alguna duda? Escribinos por WhatsApp: del otro lado hay personas de verdad.",
     "faq.q1": "¿Vienen congelados?",
     "faq.a1": "Sí, los burritos vienen congelados y listos para calentar. Duran 3 meses en el freezer y en 5 minutos tenés un platazo.",
     "faq.q2": "¿Dónde entregan?",
@@ -86,22 +84,15 @@ export const translations = {
     // La carta
     "menu.eyebrow": "Nuestros gustos",
     "menu.title": "La carta",
-    "menu.subtitle": "Seis gustos, dos tamaños y un freezer feliz.",
+    "menu.subtitle": "Seis gustos y un freezer feliz.",
     "menu.available": "Disponible",
     "menu.soldOut": "Sin stock",
     "menu.want": "Lo quiero",
     "menu.protein": "{n} g proteína",
     "menu.kcal": "{n} kcal",
 
-    // Modal de producto
-    "modal.size": "Tamaño",
-    "modal.cheese": "Queso",
-    "modal.qty": "Cantidad",
-    "modal.add": "Agregar al carrito",
+    // Precio por unidad
     "modal.each": "c/u",
-    "modal.left": "Quedan {n}",
-    "modal.soldOutSize": "Sin stock en este tamaño",
-    "modal.close": "Cerrar",
 
     // Armá tu pack
     "pack.eyebrow": "Tu semana, resuelta",
@@ -137,15 +128,13 @@ export const translations = {
     "why.a.title2": "Se nota.",
     "why.a.text": "Ingredientes reales y recetas propias, hechas a mano en cada tanda.",
     "why.b.value": "+350\u00a0g",
-    "why.b.label1": "en regular",
-    "why.b.value2": "+500\u00a0g",
-    "why.b.label2": "en XL",
+    "why.b.label1": "por burrito",
     "why.b.title": "Abundante de verdad.",
     "why.b.text": "Un burrito es una comida completa, en serio. Nadie se queda con hambre.",
     "why.d.value": "54\u00a0g",
     "why.d.title1": "Proteína",
     "why.d.title2": "de la buena.",
-    "why.d.text": "Hasta 54\u00a0g de proteína por burrito regular, para bancarte el día.",
+    "why.d.text": "Hasta 54\u00a0g de proteína por burrito, para bancarte el día.",
 
     // Cómo funciona
     "how.eyebrow": "Cómo funciona",
@@ -162,14 +151,15 @@ export const translations = {
     "how.note": "y listo!",
 
     // Dulcinea
-    "dog.eyebrow": "La jefa de la cocina",
-    "dog.hand": "ella es dulcinea",
-    "dog.title1": "Ni tu perro",
-    "dog.title2": "se resiste.",
-    "dog.text": "Dulcinea aprueba cada tanda con el olfato antes de que salga de la cocina. Avisamos: cuando calientes el tuyo, tu perro no te va a dejar en paz. Tranqui, el burrito es todo tuyo.",
-    "dog.sign": "con amor, dulcinea",
-    "dog.cta": "Quiero el mío",
-    "dog.alt": "Dulcinea, la perra cocker que le da nombre a Los Burritos de Dulcinea",
+    "dog.intro": "todo empezó con ella...",
+    "dog.eyebrow": "Detrás del nombre",
+    "dog.hand": "nuestra dulcinea",
+    "dog.title1": "Ni Dulcinea",
+    "dog.title2": "se resistía.",
+    "dog.text": "Dulcinea fue nuestra perrita y le dio nombre a Los Burritos de Dulcinea. Le encantaban: alcanzaba con calentar uno para que apareciera en la cocina a pedir su parte. Hoy es nuestro personaje y la mejor prueba de que son así de tentadores.",
+    "dog.sign": "siempre en nuestra cocina",
+    "dog.cta": "Tentate",
+    "dog.alt": "Dulcinea, la perrita cocker que le dio nombre a Los Burritos de Dulcinea",
 
     // Mayoristas
     "wholesale.title": "¿Tenés un comercio?",
@@ -249,10 +239,6 @@ export const translations = {
     "floating.cart": "Ver carrito",
     "floating.whatsapp": "Contactar por WhatsApp",
 
-    // Sizes
-    "size.M": "REGULAR",
-    "size.L": "XL",
-
     // 404
     "notfound.title": "¡Ups! Página no encontrada",
     "notfound.back": "Volver al inicio",
@@ -271,13 +257,11 @@ export const translations = {
     "products.title": "Pick the ones that tempt you most",
     "products.outOfStock": "Out of stock",
     "products.inProduction": "In production",
-    "products.chooseCheese": "Choose your cheese",
     "products.sold.out": "Sold out",
     "products.add": "Add",
     "products.added": "Done",
     "products.lowStock": "Only {n} units left",
-    "products.addedToCart": "{n}x {name} ({size}) added to cart",
-    "products.selectCheese": "Please select a cheese type",
+    "products.addedToCart": "{n}x {name} added to cart",
     "products.onlyAvailable": "Only {n} units available",
     "products.kcal": "🔥 {n} kcal",
     "products.protein": "💪 {n}g protein",
@@ -287,7 +271,7 @@ export const translations = {
     "faq.eyebrow": "Before you order",
     "faq.title1": "Everything you",
     "faq.title2": "need to know.",
-    "faq.aside": "Still have questions? Message us on WhatsApp: there are real people (and a dog) on the other side.",
+    "faq.aside": "Still have questions? Message us on WhatsApp: there are real people on the other side.",
     "faq.q1": "Are they frozen?",
     "faq.a1": "Yes, the burritos come frozen and ready to heat. They last 3 months in the freezer and in 5 minutes you have a great meal.",
     "faq.q2": "Where do you deliver?",
@@ -342,7 +326,7 @@ export const translations = {
     // Menu
     "menu.eyebrow": "Our flavors",
     "menu.title": "The menu",
-    "menu.subtitle": "Six flavors, two sizes and a happy freezer.",
+    "menu.subtitle": "Six flavors and a happy freezer.",
     "menu.available": "Available",
     "menu.soldOut": "Out of stock",
     "menu.want": "I want it",
@@ -350,14 +334,7 @@ export const translations = {
     "menu.kcal": "{n} kcal",
 
     // Product modal
-    "modal.size": "Size",
-    "modal.cheese": "Cheese",
-    "modal.qty": "Quantity",
-    "modal.add": "Add to cart",
     "modal.each": "each",
-    "modal.left": "{n} left",
-    "modal.soldOutSize": "Out of stock in this size",
-    "modal.close": "Close",
 
     // Build your pack
     "pack.eyebrow": "Your week, sorted",
@@ -393,15 +370,13 @@ export const translations = {
     "why.a.title2": "You can tell.",
     "why.a.text": "Real ingredients and our own recipes, handmade in every batch.",
     "why.b.value": "350\u00a0g+",
-    "why.b.label1": "regular size",
-    "why.b.value2": "500\u00a0g+",
-    "why.b.label2": "XL size",
+    "why.b.label1": "per burrito",
     "why.b.title": "Truly generous.",
     "why.b.text": "One burrito is a full meal, for real. Nobody leaves hungry.",
     "why.d.value": "54\u00a0g",
     "why.d.title1": "Protein",
     "why.d.title2": "that counts.",
-    "why.d.text": "Up to 54\u00a0g of protein per regular burrito, to fuel your day.",
+    "why.d.text": "Up to 54\u00a0g of protein per burrito, to fuel your day.",
 
     // How it works
     "how.eyebrow": "How it works",
@@ -418,14 +393,15 @@ export const translations = {
     "how.note": "that's it!",
 
     // Dulcinea
-    "dog.eyebrow": "The kitchen boss",
-    "dog.hand": "meet dulcinea",
-    "dog.title1": "Even your dog",
-    "dog.title2": "can't resist.",
-    "dog.text": "Dulcinea sniff-approves every batch before it leaves the kitchen. Fair warning: when you heat yours up, your dog won't leave you alone. Relax, the burrito is all yours.",
-    "dog.sign": "with love, dulcinea",
-    "dog.cta": "I want mine",
-    "dog.alt": "Dulcinea, the cocker spaniel behind Los Burritos de Dulcinea",
+    "dog.intro": "it all started with her...",
+    "dog.eyebrow": "Behind the name",
+    "dog.hand": "our dulcinea",
+    "dog.title1": "Not even Dulcinea",
+    "dog.title2": "could resist.",
+    "dog.text": "Dulcinea was our little dog, and she gave Los Burritos de Dulcinea its name. She loved them: all it took was heating one up for her to show up in the kitchen asking for her share. Today she's our mascot and the best proof of how tempting they are.",
+    "dog.sign": "always in our kitchen",
+    "dog.cta": "Treat yourself",
+    "dog.alt": "Dulcinea, the little cocker spaniel who gave Los Burritos de Dulcinea its name",
 
     // Wholesale
     "wholesale.title": "Do you run a business?",
@@ -504,10 +480,6 @@ export const translations = {
     // Floating
     "floating.cart": "View cart",
     "floating.whatsapp": "Contact via WhatsApp",
-
-    // Sizes
-    "size.M": "REGULAR",
-    "size.L": "XL",
 
     // 404
     "notfound.title": "Oops! Page not found",

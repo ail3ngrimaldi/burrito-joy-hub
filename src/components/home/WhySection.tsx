@@ -113,7 +113,7 @@ const WhySection = () => {
                 ))}
               </div>
               <div className="relative max-w-[15rem] md:max-w-[17rem]">
-                <h3 className="font-serif text-5xl uppercase leading-[0.9] md:text-6xl">
+                <h3 className="font-title text-4xl font-semibold uppercase leading-[0.9] md:text-5xl">
                   {t("why.a.title1")}
                   <br />
                   <span className="text-brand-bordo">{t("why.a.title2")}</span>
@@ -127,17 +127,11 @@ const WhySection = () => {
           <Reveal delay={0.08}>
             <div className="flex h-full min-h-[300px] flex-col justify-between rounded-[1.75rem] bg-secondary p-7 md:min-h-[380px] md:p-9 lg:h-[30rem] lg:min-h-0">
               <div>
-                <p className="whitespace-nowrap font-serif text-7xl leading-none text-brand-orange md:text-8xl">{t("why.b.value")}</p>
+                <p className="whitespace-nowrap font-title text-6xl font-semibold leading-none text-brand-orange md:text-7xl">{t("why.b.value")}</p>
                 <p className="eyebrow mt-3 text-foreground/55">{t("why.b.label1")}</p>
-                <div className="mt-7 flex items-end gap-4 border-t border-foreground/10 pt-6">
-                  <p className="whitespace-nowrap font-serif text-5xl leading-none text-brand-orange/75 md:text-6xl">
-                    {t("why.b.value2")}
-                  </p>
-                  <p className="eyebrow pb-1 text-foreground/55">{t("why.b.label2")}</p>
-                </div>
               </div>
               <div className="mt-10">
-                <h3 className="font-display text-xl font-bold uppercase leading-tight tracking-tight text-foreground md:text-2xl">
+                <h3 className="font-title text-2xl font-semibold uppercase leading-tight text-foreground">
                   {t("why.b.title")}
                 </h3>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">{t("why.b.text")}</p>
@@ -151,7 +145,7 @@ const WhySection = () => {
               ref={cardC.ref}
               className="relative flex h-full min-h-[420px] flex-col justify-between overflow-hidden rounded-[1.75rem] bg-brand-bordo p-7 text-brand-cream md:min-h-[380px] md:p-9 lg:h-[30rem] lg:min-h-0"
             >
-              <p className="relative whitespace-nowrap font-serif text-7xl leading-none text-brand-mustard md:text-8xl">
+              <p className="relative whitespace-nowrap font-title text-6xl font-semibold leading-none text-brand-mustard md:text-7xl">
                 {t("why.d.value")}
               </p>
               <motion.div
@@ -162,7 +156,12 @@ const WhySection = () => {
                 <img src={polloPalta} alt="" loading="lazy" className="h-auto w-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.45)]" />
               </motion.div>
               <div className="relative z-10">
-                <h3 className="font-display text-xl font-bold uppercase leading-tight tracking-tight md:text-2xl">
+                {/* Degradé detrás del texto para que se lea aunque el burrito pase por abajo */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -inset-x-7 -bottom-7 -top-16 -z-10 bg-gradient-to-t from-brand-bordo from-55% to-transparent md:-inset-x-9 md:-bottom-9"
+                />
+                <h3 className="font-title text-2xl font-semibold uppercase leading-tight">
                   {t("why.d.title1")} <span className="text-brand-mustard">{t("why.d.title2")}</span>
                 </h3>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-brand-cream/80">{t("why.d.text")}</p>

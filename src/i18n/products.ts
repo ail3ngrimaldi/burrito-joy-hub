@@ -8,12 +8,12 @@ export const productI18n: Record<
 > = {
   bondiocheddar: {
     es: {
-      name: "Bondiocheddar",
+      name: "Bondiola BBQ",
       description:
         "Bondiola desmechada cocinada a fuego lento, con cebolla caramelizada, zanahorias en cubo y cheddar fundido. Contundente e irresistible.",
     },
     en: {
-      name: "Bondiocheddar",
+      name: "Bondiola BBQ",
       description:
         "Slow-cooked shredded pork shoulder with caramelized onion, diced carrots and melted cheddar. Hearty and irresistible.",
     },
@@ -104,12 +104,6 @@ export const productTagI18n: Record<string, Record<Language, string>> = {
   },
 };
 
-// Variantes (tipo de queso)
-export const productVariantI18n: Record<string, Record<Language, string>> = {
-  cremalight: { es: "Queso cremoso", en: "Creamy cheese" },
-  cheddar: { es: "Queso fresco", en: "Fresh cheese" },
-};
-
 export const getProductI18n = (
   id: string,
   lang: Language,
@@ -119,8 +113,3 @@ export const getProductI18n = (
 export const getProductTag = (id: string, lang: Language, fallback?: string) =>
   productTagI18n[id]?.[lang] ?? fallback ?? "";
 
-export const getVariantLabel = (
-  variantId: string,
-  lang: Language,
-  fallback: string
-) => productVariantI18n[variantId]?.[lang] ?? fallback;

@@ -106,7 +106,7 @@ const DulcineaSection = () => {
           style={{ opacity: introOpacity }}
           className="absolute inset-x-0 top-[18%] z-20 text-center font-hand text-4xl text-brand-orange md:text-6xl"
         >
-          {t("dog.hand")}...
+          {t("dog.intro")}
         </motion.p>
 
         {/* La perra */}
@@ -139,11 +139,11 @@ const DulcineaSection = () => {
                 <span className="block text-brand-orange">{t("dog.title2")}</span>
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:mt-6 md:text-lg">{t("dog.text")}</p>
-              <div className="mt-5 flex flex-col items-center gap-4 md:mt-8 md:flex-row md:items-center md:gap-6">
+              <div className="mt-5 flex flex-col items-center gap-4 md:mt-8 md:flex-row md:flex-wrap md:items-center md:gap-x-6 md:gap-y-3">
                 <Button variant="hero" size="lg" className="hidden md:inline-flex" onClick={() => scrollToId("productos")}>
                   {t("dog.cta")}
                 </Button>
-                <p className="flex items-center gap-2 font-hand text-2xl text-brand-bordo">
+                <p className="flex items-center gap-2 whitespace-nowrap font-hand text-2xl text-brand-bordo">
                   <PawPrint className="h-5 w-5" /> {t("dog.sign")}
                 </p>
               </div>

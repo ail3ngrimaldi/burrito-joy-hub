@@ -18,7 +18,7 @@ interface SectionHeadingProps {
 }
 
 /**
- * Encabezado de sección: título fino en mayúscula (Le Jour Serif → Italiana)
+ * Encabezado de sección: título en Belanosima seminegrita y en mayúscula,
  * en dos líneas, la segunda en color, con detalles chicos y frases a mano.
  */
 const SectionHeading = ({

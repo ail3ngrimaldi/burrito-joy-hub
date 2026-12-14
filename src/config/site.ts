@@ -227,18 +227,17 @@ export function getShippingCost(input: string):
   return { free: false, price: null };
 }
 
-// Tamaños disponibles con sus pesos
-export const productSizes = {
-  M: { label: "REGULAR", weight: "+350g" },
-  L: { label: "XL", weight: "+500g" },
-} as const;
+// Tamaño: se vende uno solo (REGULAR, +350 g), que en la base de datos se guarda como "M".
+// "L" es el ex XL: queda solo para poder leer pedidos y stock viejos en el panel.
+export type ProductSize = "M" | "L";
+export const SALE_SIZE: ProductSize = "M";
 
-export type ProductSize = keyof typeof productSizes;
+// Peso de cada burrito
+export const burritoWeight = "+350g";
 
-// Pesos personalizados por producto (override del default)
-// Si el producto está acá, se usa este peso para M (y L si aplica)
-export const customSizeWeights: Record<string, Partial<Record<ProductSize, string>>> = {
-  "bolognesa-lowfat": { M: "300g" },
+// Peso distinto para algún gusto puntual (si no está acá, se usa burritoWeight)
+export const customWeights: Record<string, string> = {
+  "bolognesa-lowfat": "300g",
 };
 
 // ==========================================
@@ -264,6 +263,8 @@ import fotoVeggie from "@/assets/fotos/veggie.webp";
 export interface ProductVariant {
   id: string;
   label: string;
+  // Ya no se vende: queda solo para reconocer pedidos y stock viejos en el panel
+  discontinued?: boolean;
 }
 
 export interface Product {
@@ -275,17 +276,10 @@ export interface Product {
   // Foto original (sin retocar) que se muestra en la carta
   photo?: string;
   available: boolean;
-  // Si es true, el producto solo se vende en tamaño M (REGULAR)
-  singleSize?: boolean;
-  nutrition?: {
-    M: { kcal: number; protein: number };
-    L: { kcal: number; protein: number };
-  };
-  // Precios por tamaño (en pesos argentinos)
-  prices: {
-    M: number;
-    L: number;
-  };
+  // Precio por burrito (en pesos argentinos)
+  price: number;
+  // Información nutricional por burrito
+  nutrition?: { kcal: number; protein: number };
   // Tag promocional (opcional) — texto y color completamente personalizables
   tag?: {
     enabled: boolean;
@@ -294,26 +288,21 @@ export interface Product {
     // Color de fondo en clase Tailwind (ej: "bg-burrito-orange", "bg-primary", "bg-green-600")
     color?: string;
   };
-  // Variantes del producto (ej: tipo de queso)
+  // Variantes del producto (ej: tipo de queso). Se vende con la primera que no está discontinuada.
   variants?: ProductVariant[];
 }
 
 export const products: Product[] = [
   {
+    // El id "bondiocheddar" se mantiene por compatibilidad con el stock y los pedidos cargados
     id: "bondiocheddar",
-    name: "Bondiocheddar",
+    name: "Bondiola BBQ",
     description: "Bondiola desmechada cocinada a fuego lento, con cebolla caramelizada, zanahorias en cubo y cheddar fundido. Contundente e irresistible.",
     image: imgBondioCheddar,
     photo: fotoBondioCheddar,
     available: true,
-    prices: {
-      M: 10000,
-      L: 13000,
-    },
-    nutrition: {
-      M: { kcal: 847, protein: 50 },
-      L: { kcal: 1163, protein: 68 },
-    }
+    price: 10000,
+    nutrition: { kcal: 847, protein: 50 }
   },
   {
     id: "mexican-chicken",
@@ -322,22 +311,17 @@ export const products: Product[] = [
     image: imgPolloPalta,
     photo: fotoPolloPalta,
     available: true,
-    prices: {
-      M: 10000,
-      L: 13000,
-    },
-    nutrition: {
-      M: { kcal: 726, protein: 54 },
-      L: { kcal: 1054, protein: 78 },
-    },
+    price: 10000,
+    nutrition: { kcal: 726, protein: 54 },
     tag: {
       enabled: true,
       text: "✨ Nueva receta: Pollo en cubos, sazón ajustado!",
     },
+    // Se vende solo con queso fresco. El id "cheddar" se mantiene por compatibilidad
+    // con el stock cargado (mexican-chicken-cheddar)
     variants: [
-      { id: "cremalight", label: "Queso cremoso" },
-      // El id "cheddar" se mantiene por compatibilidad con el stock cargado
       { id: "cheddar", label: "Queso fresco" },
+      { id: "cremalight", label: "Queso cremoso", discontinued: true },
     ],
   },
   {
@@ -347,14 +331,8 @@ export const products: Product[] = [
     image: imgBologn,
     photo: fotoBologn,
     available: true,
-    prices: {
-      M: 10000,
-      L: 13000,
-    },
-    nutrition: {
-      M: { kcal: 641, protein: 54 },
-      L: { kcal: 922, protein: 74 },
-    }
+    price: 10000,
+    nutrition: { kcal: 641, protein: 54 }
   },
   {
     id: "the-bear",
@@ -363,14 +341,8 @@ export const products: Product[] = [
     image: imgCarneDesm,
     photo: fotoCarneDesm,
     available: true,
-    prices: {
-      M: 10000,
-      L: 13000,
-    },
-    nutrition: {
-      M: { kcal: 688, protein: 51 },
-      L: { kcal: 998, protein: 74 },
-    }
+    price: 10000,
+    nutrition: { kcal: 688, protein: 51 }
   },
     {
     id: "pollo-honeypinaca",
@@ -379,14 +351,8 @@ export const products: Product[] = [
     image: imgHoneyPin,
     photo: fotoHoneyPin,
     available: true,
-    prices: {
-      M: 10000,
-      L: 13000,
-    },
-    nutrition: {
-      M: { kcal: 700, protein: 51 },
-      L: { kcal: 1018, protein: 74 },
-    },
+    price: 10000,
+    nutrition: { kcal: 700, protein: 51 },
   },
   {
     id: "veggie",
@@ -395,10 +361,7 @@ export const products: Product[] = [
     image: imgVeggie,
     photo: fotoVeggie,
     available: true,
-    prices: {
-      M: 6000,
-      L: 7500,
-    },
+    price: 6000,
     tag: {
       enabled: true,
       text: "🌱 Nuevo gusto!",

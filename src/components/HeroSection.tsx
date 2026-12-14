@@ -307,7 +307,7 @@ const HeroSection = () => {
             >
               {t("hero.eyebrow")}
             </motion.p>
-            <h1 className="font-serif text-[clamp(3.1rem,6.6vw,6.6rem)] uppercase leading-[0.92] text-brand-cream">
+            <h1 className="font-title text-[clamp(2.9rem,5.8vw,5.8rem)] font-semibold uppercase leading-[0.92] tracking-[-0.01em] text-brand-cream">
               {[t("hero.title.line1"), t("hero.title.line2"), t("hero.title.line3")].map((line, i) => (
                 <span key={i} className="-mb-[0.06em] -mt-[0.18em] block overflow-hidden pb-[0.06em] pt-[0.18em]">
                   <motion.span
@@ -341,7 +341,7 @@ const HeroSection = () => {
                 {stats.map((s) => (
                   <div key={s.label}>
                     <dt className="sr-only">{s.label}</dt>
-                    <dd className="whitespace-nowrap font-serif text-[1.7rem] leading-none text-brand-cream lg:text-[2.4rem]">{s.value}</dd>
+                    <dd className="whitespace-nowrap font-title text-[1.6rem] font-semibold leading-none text-brand-cream lg:text-[2rem]">{s.value}</dd>
                     <dd className="eyebrow mt-2 text-[0.6rem] tracking-[0.22em] text-brand-cream/75 lg:text-[0.65rem]">{s.label}</dd>
                   </div>
                 ))}

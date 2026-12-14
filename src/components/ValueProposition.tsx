@@ -70,7 +70,7 @@ const ValueProposition = () => {
             />
             <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
               <div className="max-w-xl">
-                <h3 className="font-serif text-4xl uppercase leading-[0.95] md:text-6xl">
+                <h3 className="font-title text-3xl font-semibold uppercase leading-[0.95] md:text-5xl">
                   {t("wholesale.title")}
                 </h3>
                 <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-brand-cream/80">{t("wholesale.text")}</p>

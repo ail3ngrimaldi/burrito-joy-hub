@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Dumbbell, Minus, Plus, Share2, Truck, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
-import { products, productSizes, customSizeWeights, type Product, type ProductSize } from "@/config/site";
+import { products, SALE_SIZE, type Product } from "@/config/site";
 import { useCart } from "@/contexts/CartContext";
 import { useI18n } from "@/contexts/I18nContext";
-import { useProductStock, getStockForProduct } from "@/hooks/useProductStock";
-import { getProductI18n, getVariantLabel } from "@/i18n/products";
+import { useProductStock } from "@/hooks/useProductStock";
+import { getProductI18n } from "@/i18n/products";
 import type { TranslationKey } from "@/i18n/translations";
-import { formatPrice } from "@/lib/ordering";
+import { formatPrice, getProductStock, saleVariant, weightFor } from "@/lib/ordering";
 import SectionHeading from "./SectionHeading";
 import { Reveal } from "./motion";
 
@@ -27,12 +27,6 @@ const COLORS: Record<string, string> = {
   "pollo-honeypinaca": "bg-brand-blue",
   veggie: "bg-burrito-green",
 };
-
-const weightFor = (productId: string, size: ProductSize) =>
-  customSizeWeights[productId]?.[size] ?? productSizes[size].weight;
-
-/** "Queso cremoso" → "cremoso" · "Creamy cheese" → "creamy" (para el selector chiquito del pack) */
-const shortCheese = (label: string) => label.replace(/^queso\s+/i, "").replace(/\s+cheese$/i, "");
 
 /** Reparte el pack en partes iguales entre los gustos con stock. */
 const distribute = (total: number, ids: string[], stockOf: (id: string) => number) => {
@@ -59,38 +53,26 @@ const PackBuilder = () => {
   const { addItem, openCart } = useCart();
   const { data: stockMap, isLoading } = useProductStock();
   const [packSize, setPackSize] = useState(6);
-  const [size, setSize] = useState<ProductSize>("M");
   const [counts, setCounts] = useState<Record<string, number>>({});
-  // Queso elegido para cada gusto con variantes (pollo palta)
-  const [variants, setVariants] = useState<Record<string, string>>({});
 
   const items = useMemo(() => products.filter((p) => p.available), []);
   const ids = useMemo(() => items.map((p) => p.id), [items]);
   const byId = useMemo(() => Object.fromEntries(items.map((p) => [p.id, p])) as Record<string, Product>, [items]);
 
-  const stockOfKey = (key: string) => (isLoading ? 99 : getStockForProduct(stockMap, key, size));
-  // Queso que vale para el pack: el elegido si tiene stock en este tamaño; si no, el primero que tenga
-  const variantFor = (p: Product): string | undefined => {
-    if (!p.variants?.length) return undefined;
-    const preferred = variants[p.id];
-    if (preferred && stockOfKey(`${p.id}-${preferred}`) > 0) return preferred;
-    return p.variants.find((v) => stockOfKey(`${p.id}-${v.id}`) > 0)?.id ?? preferred ?? p.variants[0].id;
-  };
-  const stockKey = (p: Product, variantId = variantFor(p)) => (p.variants?.length ? `${p.id}-${variantId}` : p.id);
-  const stockOf = (id: string) => stockOfKey(stockKey(byId[id]));
+  const stockOf = (id: string) => (isLoading ? 99 : getProductStock(byId[id], stockMap));
   const totalAvailable = ids.reduce((sum, id) => sum + stockOf(id), 0);
 
-  // Al cambiar de pack o de tamaño (o cuando llega el stock) se vuelve a repartir parejo
+  // Al cambiar de pack (o cuando llega el stock) se vuelve a repartir parejo
   useEffect(() => {
     setCounts(distribute(packSize, ids, stockOf));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [packSize, size, isLoading, ids]);
+  }, [packSize, isLoading, ids]);
 
   const filled = ids.reduce((sum, id) => sum + (counts[id] ?? 0), 0);
   const complete = filled === packSize;
   const chosen = ids.filter((id) => (counts[id] ?? 0) > 0).map((id) => byId[id]);
-  const total = chosen.reduce((sum, p) => sum + counts[p.id] * p.prices[size], 0);
-  const protein = chosen.reduce((sum, p) => sum + counts[p.id] * (p.nutrition?.[size].protein ?? 0), 0);
+  const total = chosen.reduce((sum, p) => sum + counts[p.id] * p.price, 0);
+  const protein = chosen.reduce((sum, p) => sum + counts[p.id] * (p.nutrition?.protein ?? 0), 0);
   const proteinIsPartial = chosen.some((p) => !p.nutrition);
 
   const inc = (id: string) =>
@@ -112,34 +94,19 @@ const PackBuilder = () => {
 
   const dec = (id: string) => setCounts((prev) => ((prev[id] ?? 0) > 0 ? { ...prev, [id]: prev[id] - 1 } : prev));
 
-  // Cambiar de queso: si el nuevo tiene menos stock, ajustamos la cantidad
-  const chooseVariant = (p: Product, variantId: string) => {
-    setVariants((prev) => ({ ...prev, [p.id]: variantId }));
-    const max = stockOfKey(stockKey(p, variantId));
-    setCounts((prev) => ((prev[p.id] ?? 0) > max ? { ...prev, [p.id]: max } : prev));
-  };
-
   const nameOf = (p: Product) => getProductI18n(p.id, lang, p).name;
-  const variantLabelOf = (p: Product) => {
-    const v = p.variants?.find((x) => x.id === variantFor(p));
-    return v ? getVariantLabel(v.id, lang, v.label) : undefined;
-  };
-  const lineName = (p: Product) => {
-    const sub = variantLabelOf(p);
-    return sub ? `${nameOf(p)} (${sub})` : nameOf(p);
-  };
 
   const addPack = () => {
     chosen.forEach((p) =>
       addItem(
         {
           productId: p.id,
-          productName: lineName(p),
-          size,
-          weight: weightFor(p.id, size),
-          price: p.prices[size],
-          variant: variantFor(p),
-          variantLabel: variantLabelOf(p),
+          productName: nameOf(p),
+          size: SALE_SIZE,
+          weight: weightFor(p),
+          price: p.price,
+          // Pollo palta va siempre con queso fresco: el stock se descuenta de esa variante
+          variant: saleVariant(p)?.id,
         },
         counts[p.id]
       )
@@ -148,8 +115,8 @@ const PackBuilder = () => {
   };
 
   const share = async () => {
-    const lines = chosen.map((p) => `• ${counts[p.id]}× ${lineName(p)}`).join("\n");
-    const text = `${t("pack.shareText")} ${packSize} · ${productSizes[size].label}\n${lines}\n${t("pack.totalLabel")}: ${formatPrice(total)}`;
+    const lines = chosen.map((p) => `• ${counts[p.id]}× ${nameOf(p)}`).join("\n");
+    const text = `${t("pack.shareText")} ${t("pack.units", { n: packSize })}\n${lines}\n${t("pack.totalLabel")}: ${formatPrice(total)}`;
     const url = window.location.origin;
     try {
       if (navigator.share) {
@@ -196,28 +163,13 @@ const PackBuilder = () => {
                       selected ? "border-brand-cream bg-brand-cream text-brand-bordo" : "border-brand-cream/20 hover:border-brand-cream/50"
                     }`}
                   >
-                    <span className="block font-serif text-5xl leading-none md:text-6xl">{pack.size}</span>
+                    <span className="block font-title text-5xl font-semibold leading-none md:text-6xl">{pack.size}</span>
                     <span className={`eyebrow mt-2 block text-[0.6rem] tracking-[0.2em] md:text-[0.65rem] ${selected ? "text-brand-bordo/70" : "text-brand-cream/60"}`}>
                       {t(pack.label)}
                     </span>
                   </button>
                 );
               })}
-            </div>
-
-            <div className="mt-4 inline-flex rounded-full border border-brand-cream/15 p-1">
-              {(["M", "L"] as ProductSize[]).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setSize(s)}
-                  aria-pressed={size === s}
-                  className={`rounded-full px-4 py-2 font-display text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-300 md:px-5 ${
-                    size === s ? "bg-brand-cream text-brand-bordo" : "text-brand-cream/70 hover:text-brand-cream"
-                  }`}
-                >
-                  {productSizes[s].label} <span className="opacity-60">· {productSizes[s].weight}</span>
-                </button>
-              ))}
             </div>
 
             <p className="eyebrow mb-4 mt-10 text-brand-cream/60">{t("pack.step2")}</p>
@@ -241,9 +193,7 @@ const PackBuilder = () => {
                         src={p.photo ?? p.image}
                         alt=""
                         loading="lazy"
-                        className={`h-11 w-11 shrink-0 rounded-xl bg-[#ececea] object-cover md:h-14 md:w-14 ${
-                          p.variants?.length ? "sm:row-span-2" : ""
-                        }`}
+                        className="h-11 w-11 shrink-0 rounded-xl bg-[#ececea] object-cover md:h-14 md:w-14"
                       />
                       <div className="min-w-0 self-center">
                         <p className="flex items-start gap-1.5 font-display text-[12px] font-bold uppercase leading-tight tracking-tight [overflow-wrap:anywhere] md:text-sm">
@@ -251,32 +201,9 @@ const PackBuilder = () => {
                           <span>{name}</span>
                         </p>
                         <p className="mt-1 text-[11px] text-brand-cream/60 md:text-xs">
-                          {formatPrice(p.prices[size])} {t("modal.each")}
+                          {formatPrice(p.price)} {t("modal.each")}
                         </p>
                       </div>
-
-                      {p.variants?.length ? (
-                        <div className="grid grid-cols-2 gap-1 rounded-full border border-brand-cream/15 p-0.5 sm:col-start-2" role="radiogroup" aria-label={t("modal.cheese")}>
-                          {p.variants.map((v) => {
-                            const vStock = stockOfKey(stockKey(p, v.id));
-                            const selected = variantFor(p) === v.id;
-                            return (
-                              <button
-                                key={v.id}
-                                role="radio"
-                                aria-checked={selected}
-                                disabled={vStock === 0}
-                                onClick={() => chooseVariant(p, v.id)}
-                                className={`truncate rounded-full px-2 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
-                                  selected ? "bg-brand-cream text-brand-bordo" : "text-brand-cream/75 hover:text-brand-cream"
-                                }`}
-                              >
-                                {shortCheese(getVariantLabel(v.id, lang, v.label))}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : null}
                     </div>
 
                     <div className="mt-auto flex items-center justify-between">
@@ -325,7 +252,7 @@ const PackBuilder = () => {
             <div className="rounded-[1.75rem] bg-brand-cream p-6 text-brand-bordo md:p-8 lg:sticky lg:top-28">
               <p className="eyebrow text-brand-bordo/60">{t("pack.step3")}</p>
               <div className="mt-3 flex items-end justify-between gap-4">
-                <p className="font-display text-6xl font-light leading-none tracking-tight tabular-nums md:text-7xl">
+                <p className="font-title text-6xl font-normal leading-none tabular-nums md:text-7xl">
                   {filled}
                   <span className="text-brand-bordo/30">/{packSize}</span>
                 </p>
@@ -345,9 +272,9 @@ const PackBuilder = () => {
                   {chosen.map((p) => (
                     <li key={p.id} className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 truncate">
-                        <span className="font-semibold tabular-nums">{counts[p.id]}×</span> {lineName(p)}
+                        <span className="font-semibold tabular-nums">{counts[p.id]}×</span> {nameOf(p)}
                       </span>
-                      <span className="shrink-0 tabular-nums text-brand-bordo/70">{formatPrice(counts[p.id] * p.prices[size])}</span>
+                      <span className="shrink-0 tabular-nums text-brand-bordo/70">{formatPrice(counts[p.id] * p.price)}</span>
                     </li>
                   ))}
                 </ul>
@@ -356,7 +283,7 @@ const PackBuilder = () => {
               <div className="mt-6 border-t border-brand-bordo/15 pt-5">
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="eyebrow text-brand-bordo/60">{t("pack.totalLabel")}</span>
-                  <span className="font-display text-3xl font-bold tabular-nums">{formatPrice(total)}</span>
+                  <span className="font-title text-3xl font-semibold tabular-nums">{formatPrice(total)}</span>
                 </div>
                 <ul className="mt-4 space-y-2 text-sm text-brand-bordo/80">
                   {protein > 0 && (

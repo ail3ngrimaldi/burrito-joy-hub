@@ -30,7 +30,7 @@ const TestimonialsSection = () => {
       <motion.p
         aria-hidden
         style={{ x: bigX }}
-        className="pointer-events-none absolute left-0 top-8 select-none whitespace-nowrap font-serif text-[8rem] uppercase leading-none text-brand-cream/[0.05] md:text-[15rem]"
+        className="pointer-events-none absolute left-0 top-8 select-none whitespace-nowrap font-title text-[7rem] font-semibold uppercase leading-none text-brand-cream/[0.05] md:text-[12rem]"
       >
         {bigTitle} · {bigTitle}
       </motion.p>

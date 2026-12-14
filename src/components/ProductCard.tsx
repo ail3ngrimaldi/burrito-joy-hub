@@ -2,13 +2,12 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion, useTransform } from "framer-motion";
 import { ArrowRight, Check, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
-import type { Product, ProductSize } from "@/config/site";
-import { productSizes, customSizeWeights } from "@/config/site";
+import { SALE_SIZE, type Product } from "@/config/site";
 import { useCart } from "@/contexts/CartContext";
 import { useI18n } from "@/contexts/I18nContext";
-import { getStockForProduct, type ProductStockMap } from "@/hooks/useProductStock";
+import type { ProductStockMap } from "@/hooks/useProductStock";
 import { getProductI18n, getProductTag } from "@/i18n/products";
-import { formatPrice, shortTag } from "@/lib/ordering";
+import { formatPrice, getProductStock, saleVariant, shortTag, weightFor } from "@/lib/ordering";
 import { useElementProgress } from "./home/motion";
 
 interface ProductCardProps {
@@ -17,16 +16,14 @@ interface ProductCardProps {
   available: boolean;
   stockMap?: ProductStockMap;
   isLoadingStock: boolean;
-  /** Para los gustos con variantes (pollo palta): abre la ventana para elegir el queso */
-  onChoose: (product: Product, size: ProductSize, quantity: number) => void;
 }
 
 /**
  * Card de la carta: foto original (sin retocar), número, nombre, precio, descripción,
- * tamaño y cantidad, y un botón "Lo quiero" bien visible.
+ * cantidad y un botón "Lo quiero" bien visible. Se vende un solo tamaño.
  * Sin stock no cambia la foto: solo el botón pasa a "Sin stock".
  */
-const ProductCard = ({ product, index, available, stockMap, isLoadingStock, onChoose }: ProductCardProps) => {
+const ProductCard = ({ product, index, available, stockMap, isLoadingStock }: ProductCardProps) => {
   const { t, lang } = useI18n();
   const { addItem, openCart } = useCart();
   const reduceMotion = useReducedMotion();
@@ -34,56 +31,32 @@ const ProductCard = ({ product, index, available, stockMap, isLoadingStock, onCh
   // La foto se desliza apenas dentro de su marco mientras se scrollea
   const photoY = useTransform(progress, [0, 1], reduceMotion ? ["0%", "0%"] : ["-5%", "5%"]);
 
-  const [size, setSize] = useState<ProductSize>("M");
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
   const { name, description } = getProductI18n(product.id, lang, product);
   const tagText = product.tag?.enabled ? getProductTag(product.id, lang, product.tag.text) : "";
   const number = String(index + 1).padStart(2, "0");
-  const hasVariants = !!product.variants?.length;
-  const sizes: ProductSize[] = product.singleSize ? ["M"] : ["M", "L"];
-  const weightFor = (s: ProductSize) => customSizeWeights[product.id]?.[s] ?? productSizes[s].weight;
-
-  // Stock por tamaño. Con variantes vale el queso que más tiene: la ventana ajusta al elegido.
-  const stockFor = (s: ProductSize) => {
-    if (isLoadingStock) return 99;
-    if (hasVariants) {
-      return Math.max(...product.variants!.map((v) => getStockForProduct(stockMap, `${product.id}-${v.id}`, s)));
-    }
-    return getStockForProduct(stockMap, product.id, s);
-  };
-  const sizeStock = stockFor(size);
-  const canBuy = available && sizeStock > 0;
-
-  // Si el tamaño elegido se queda sin stock, pasamos al otro
-  useEffect(() => {
-    if (isLoadingStock || stockFor(size) > 0) return;
-    const other = sizes.find((s) => stockFor(s) > 0);
-    if (other) setSize(other);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoadingStock, stockMap]);
+  const weight = weightFor(product);
+  // Mientras carga el stock dejamos sumar igual: el carrito y el pedido vuelven a controlar
+  const stock = isLoadingStock ? 99 : getProductStock(product, stockMap);
+  const canBuy = available && stock > 0;
 
   useEffect(() => {
-    if (sizeStock > 0 && quantity > sizeStock) setQuantity(sizeStock);
-  }, [sizeStock, quantity]);
-
-  const nutrition = product.nutrition?.[size];
-  const price = product.prices[size];
+    if (stock > 0 && quantity > stock) setQuantity(stock);
+  }, [stock, quantity]);
 
   const handleWant = () => {
     if (!canBuy) return;
-    if (hasVariants) {
-      onChoose(product, size, quantity);
-      return;
-    }
     addItem(
       {
         productId: product.id,
         productName: name,
-        size,
-        weight: weightFor(size),
-        price,
+        size: SALE_SIZE,
+        weight,
+        price: product.price,
+        // Pollo palta va siempre con queso fresco: el stock se descuenta de esa variante
+        variant: saleVariant(product)?.id,
       },
       quantity
     );
@@ -91,7 +64,6 @@ const ProductCard = ({ product, index, available, stockMap, isLoadingStock, onCh
       t("products.addedToCart", {
         n: quantity,
         name,
-        size: productSizes[size].label,
         plural: quantity > 1 ? "s" : "",
       }),
       { duration: 3500, action: { label: t("nav.cart"), onClick: openCart } }
@@ -134,7 +106,7 @@ const ProductCard = ({ product, index, available, stockMap, isLoadingStock, onCh
           </span>
         )}
 
-        <span className="absolute bottom-3 left-5 font-display text-4xl font-extrabold leading-none tracking-tight text-brand-orange md:bottom-4 md:left-6 md:text-5xl">
+        <span className="absolute bottom-3 left-5 font-title text-4xl font-semibold leading-none text-brand-orange md:bottom-4 md:left-6 md:text-5xl">
           {number}
         </span>
       </div>
@@ -142,65 +114,31 @@ const ProductCard = ({ product, index, available, stockMap, isLoadingStock, onCh
       {/* Texto */}
       <div className="pt-6">
         <div className="flex items-start justify-between gap-4">
-          <h3 className="font-display text-2xl font-bold uppercase leading-none tracking-tight text-foreground md:text-[1.7rem]">
+          <h3 className="font-title text-2xl font-semibold uppercase leading-none text-foreground md:text-[1.75rem]">
             {name}
           </h3>
-          <div className="shrink-0 text-right">
-            <p className="font-display text-xl font-bold leading-none text-brand-orange md:text-2xl">{formatPrice(price)}</p>
-            {!product.singleSize && (
-              <p className="mt-1.5 text-xs text-muted-foreground">
-                {size === "M"
-                  ? `${productSizes.L.label} ${formatPrice(product.prices.L)}`
-                  : `${productSizes.M.label} ${formatPrice(product.prices.M)}`}
-              </p>
-            )}
-          </div>
+          <p className="shrink-0 font-title text-xl font-semibold leading-none text-brand-orange md:text-2xl">
+            {formatPrice(product.price)}
+          </p>
         </div>
         <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground">{description}</p>
 
         <ul className="mt-4 flex flex-wrap gap-2">
-          {nutrition && (
+          {product.nutrition && (
             <>
               <li className="rounded-full bg-background/70 px-3 py-1 text-xs font-medium text-foreground/80">
-                {t("menu.protein", { n: nutrition.protein })}
+                {t("menu.protein", { n: product.nutrition.protein })}
               </li>
               <li className="rounded-full bg-background/70 px-3 py-1 text-xs font-medium text-foreground/80">
-                {t("menu.kcal", { n: nutrition.kcal })}
+                {t("menu.kcal", { n: product.nutrition.kcal })}
               </li>
             </>
           )}
-          <li className="rounded-full bg-background/70 px-3 py-1 text-xs font-medium text-foreground/80">{weightFor(size)}</li>
+          <li className="rounded-full bg-background/70 px-3 py-1 text-xs font-medium text-foreground/80">{weight}</li>
         </ul>
 
-        {/* Tamaño */}
-        <div
-          role="radiogroup"
-          aria-label={t("modal.size")}
-          className={`mt-5 grid gap-1 rounded-full border border-foreground/15 p-1 ${sizes.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
-        >
-          {sizes.map((s) => {
-            // "Agotado" solo si el otro tamaño sí tiene; sin stock total, alcanza con el botón
-            const sizeOut = available && !isLoadingStock && stockFor(s) === 0;
-            const out = !available || sizeOut;
-            return (
-              <button
-                key={s}
-                role="radio"
-                aria-checked={size === s}
-                onClick={() => setSize(s)}
-                disabled={out}
-                className={`rounded-full px-3 py-2.5 font-display text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
-                  size === s && !out ? "bg-foreground text-background" : "text-foreground hover:bg-foreground/5"
-                }`}
-              >
-                {productSizes[s].label} · {sizeOut ? t("products.sold.out") : weightFor(s)}
-              </button>
-            );
-          })}
-        </div>
-
         {/* Cantidad + Lo quiero */}
-        <div className="mt-3 flex items-stretch gap-3">
+        <div className="mt-5 flex items-stretch gap-3">
           <div className={`flex items-center rounded-full border border-foreground/15 p-1 ${canBuy ? "" : "opacity-40"}`}>
             <button
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -214,8 +152,8 @@ const ProductCard = ({ product, index, available, stockMap, isLoadingStock, onCh
               {quantity}
             </span>
             <button
-              onClick={() => setQuantity((q) => Math.min(sizeStock, q + 1))}
-              disabled={!canBuy || quantity >= sizeStock}
+              onClick={() => setQuantity((q) => Math.min(stock, q + 1))}
+              disabled={!canBuy || quantity >= stock}
               className="flex h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-foreground/5 disabled:opacity-30"
               aria-label={`${t("cart.increase")}: ${name}`}
             >

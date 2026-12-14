@@ -1,5 +1,5 @@
-import { products } from "@/config/site";
-import type { ProductStockMap } from "@/hooks/useProductStock";
+import { SALE_SIZE, burritoWeight, customWeights, type Product } from "@/config/site";
+import { getStockForProduct, type ProductStockMap } from "@/hooks/useProductStock";
 
 // Argentina no usa horario de verano: UTC-3 todo el año
 const AR_OFFSET_MS = -3 * 60 * 60 * 1000;
@@ -39,37 +39,30 @@ export const splitDuration = (ms: number) => {
   };
 };
 
-/** Claves de stock de un producto (los que tienen variantes guardan el stock por variante). */
-export const stockKeysFor = (productId: string) => {
-  const product = products.find((p) => p.id === productId);
-  if (product?.variants?.length) return product.variants.map((v) => `${productId}-${v.id}`);
-  return [productId];
+/** Variantes que se venden hoy (las discontinuadas quedan solo para leer pedidos viejos en el panel). */
+export const activeVariants = (product: Product) => (product.variants ?? []).filter((v) => !v.discontinued);
+
+/** Variante con la que se vende el gusto: pollo palta va siempre con queso fresco. */
+export const saleVariant = (product: Product) => activeVariants(product)[0];
+
+/** Clave del stock: los gustos con variante lo guardan por variante (ej: "mexican-chicken-cheddar"). */
+export const stockKeyFor = (product: Product) => {
+  const variant = saleVariant(product);
+  return variant ? `${product.id}-${variant.id}` : product.id;
 };
 
-/** Total de burritos disponibles de la carta actual (todas las variantes y tamaños). */
-export const getTotalStock = (stockMap: ProductStockMap | undefined) => {
-  if (!stockMap) return 0;
-  return products.reduce((sum, product) => {
-    if (!product.available) return sum;
-    return (
-      sum +
-      stockKeysFor(product.id).reduce((acc, key) => {
-        const sizes = stockMap[key];
-        if (!sizes) return acc;
-        return acc + Object.values(sizes).reduce<number>((a, q) => a + Math.max(0, q ?? 0), 0);
-      }, 0)
-    );
-  }, 0);
-};
+/** Burritos a la venta de un gusto (se vende un solo tamaño). */
+export const getProductStock = (product: Product, stockMap: ProductStockMap | undefined) =>
+  getStockForProduct(stockMap, stockKeyFor(product), SALE_SIZE);
+
+/** ¿Queda stock de este gusto? */
+export const productHasStock = (product: Product, stockMap: ProductStockMap | undefined) =>
+  getProductStock(product, stockMap) > 0;
+
+/** Peso del burrito (algún gusto puede tener uno propio). */
+export const weightFor = (product: Product) => customWeights[product.id] ?? burritoWeight;
 
 export const formatPrice = (n: number) => `$${n.toLocaleString("es-AR")}`;
-
-/** ¿Queda stock de este producto en algún tamaño/variante? */
-export const productHasStock = (productId: string, stockMap: ProductStockMap | undefined) =>
-  stockKeysFor(productId).some((key) => {
-    const sizes = stockMap?.[key];
-    return !!sizes && Object.values(sizes).some((q) => (q ?? 0) > 0);
-  });
 
 /** Versión corta de un tag promocional para mostrar como etiqueta ("✨ Nueva receta: …" → "✨ Nueva receta"). */
 export const shortTag = (text: string) => text.split(":")[0].replace(/!+$/, "").trim();

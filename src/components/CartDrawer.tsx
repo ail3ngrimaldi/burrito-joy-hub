@@ -39,7 +39,6 @@ const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, onClose]);
 
-  const getSizeLabel = (size: "M" | "L") => size === "M" ? "REGULAR" : "XL";
   const unitLabel = (n: number) => n === 1 ? t("cart.unit.singular") : t("cart.unit.plural");
 
   const getStockProductId = (productId: string, variant?: string) =>
@@ -52,7 +51,7 @@ const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
     if (items.length === 0) return "";
 
     const itemsList = items
-      .map((item) => `- ${item.productName} ${getSizeLabel(item.size)} x${item.quantity}`)
+      .map((item) => `- ${item.productName} x${item.quantity}`)
       .join("\n");
 
     const shippingLine = formData.shippingCost > 0
@@ -182,7 +181,7 @@ ${t("wa.total")}: ${totalItems} ${unitLabel(totalItems)} - $${orderTotal.toLocal
         >
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-border">
-            <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-foreground">
+            <h2 className="font-title text-2xl font-semibold uppercase text-foreground">
               {t("cart.title")}
             </h2>
             <button
@@ -215,7 +214,7 @@ ${t("wa.total")}: ${totalItems} ${unitLabel(totalItems)} - $${orderTotal.toLocal
                           {item.productName}
                         </h4>
                         <p className="text-sm text-muted-foreground">
-                          {getSizeLabel(item.size)}
+                          {item.weight} · ${item.price.toLocaleString("es-AR")} {t("modal.each")}
                         </p>
                         <p className="text-brand-orange font-display font-bold">
                           ${(item.price * item.quantity).toLocaleString("es-AR")}

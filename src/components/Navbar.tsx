@@ -115,7 +115,7 @@ const Navbar = () => {
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ delay: 0.05 * i + 0.1 }}
                     onClick={() => go(l.id)}
-                    className="text-left font-serif text-4xl uppercase text-foreground"
+                    className="text-left font-title text-4xl font-semibold uppercase text-foreground"
                   >
                     {t(l.key)}
                   </motion.button>

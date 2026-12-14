@@ -41,7 +41,7 @@ const FinalCta = () => {
           style={{ rotate: logoRotate }}
           className="mx-auto mb-10 w-52 md:w-72"
         />
-        <h2 className="mx-auto mb-8 max-w-4xl font-serif text-5xl uppercase leading-[0.92] text-brand-cream md:text-8xl">
+        <h2 className="mx-auto mb-8 max-w-4xl font-title text-[2.6rem] font-semibold uppercase leading-[0.92] tracking-[-0.01em] text-brand-cream md:text-7xl">
           <LineReveal>{t("cta.title")}</LineReveal>
         </h2>
         <Reveal delay={0.2}>

@@ -29,7 +29,7 @@ const Marquee = () => {
     // pb extra: la carta se apoya encima con sus esquinas redondeadas
     <section aria-label={items.join(" · ")} className="group bg-brand-orange pb-16 md:pb-20">
       <div className="overflow-hidden border-y border-brand-cream/25 py-5 md:py-7">
-        <div className="flex w-max animate-[marquee-x_70s_linear_infinite] font-serif text-3xl uppercase leading-none text-brand-cream group-hover:[animation-play-state:paused] motion-reduce:animate-none md:text-5xl">
+        <div className="flex w-max animate-[marquee-x_70s_linear_infinite] font-title text-2xl font-semibold uppercase leading-none text-brand-cream group-hover:[animation-play-state:paused] motion-reduce:animate-none md:text-4xl">
           {group(0)}
           {group(1)}
         </div>

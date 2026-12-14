@@ -55,7 +55,7 @@ const HowItWorks = () => {
                 </div>
                 <div className="pt-1 md:pt-0">
                   <p className="eyebrow text-brand-orange md:mt-7">0{key}</p>
-                  <h3 className="mt-2 font-serif text-5xl uppercase leading-none text-foreground md:text-6xl">
+                  <h3 className="mt-2 font-title text-4xl font-semibold uppercase leading-none text-foreground md:text-5xl">
                     {t(`how.${key}.title` as TranslationKey)}
                   </h3>
                   <p className="mt-4 max-w-xs text-[0.95rem] leading-relaxed text-muted-foreground">

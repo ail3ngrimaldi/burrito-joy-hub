@@ -17,7 +17,7 @@ export default {
         sans: ['Inter', 'sans-serif'],
         display: ['Lexend', 'sans-serif'],
         heading: ['Lexend', 'sans-serif'],
-        serif: ['Italiana', 'serif'],
+        title: ['Belanosima, sans-serif', { fontFeatureSettings: '"lnum" 1' }],
         hand: ['"La Belle Aurore"', 'cursive'],
       },
       colors: {
