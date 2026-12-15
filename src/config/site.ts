@@ -301,7 +301,7 @@ export const products: Product[] = [
     image: imgBondioCheddar,
     photo: fotoBondioCheddar,
     available: true,
-    price: 10000,
+    price: 11500,
     nutrition: { kcal: 847, protein: 50 }
   },
   {
@@ -311,7 +311,7 @@ export const products: Product[] = [
     image: imgPolloPalta,
     photo: fotoPolloPalta,
     available: true,
-    price: 10000,
+    price: 11500,
     nutrition: { kcal: 726, protein: 54 },
     tag: {
       enabled: true,
@@ -331,7 +331,7 @@ export const products: Product[] = [
     image: imgBologn,
     photo: fotoBologn,
     available: true,
-    price: 10000,
+    price: 13000,
     nutrition: { kcal: 641, protein: 54 }
   },
   {
@@ -341,7 +341,7 @@ export const products: Product[] = [
     image: imgCarneDesm,
     photo: fotoCarneDesm,
     available: true,
-    price: 10000,
+    price: 13000,
     nutrition: { kcal: 688, protein: 51 }
   },
     {
@@ -351,7 +351,7 @@ export const products: Product[] = [
     image: imgHoneyPin,
     photo: fotoHoneyPin,
     available: true,
-    price: 10000,
+    price: 11500,
     nutrition: { kcal: 700, protein: 51 },
   },
   {
@@ -361,7 +361,7 @@ export const products: Product[] = [
     image: imgVeggie,
     photo: fotoVeggie,
     available: true,
-    price: 6000,
+    price: 7000,
     tag: {
       enabled: true,
       text: "🌱 Nuevo gusto!",

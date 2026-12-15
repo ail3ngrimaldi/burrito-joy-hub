@@ -12,7 +12,6 @@ const LINKS: { id: string; label: TranslationKey }[] = [
   { id: "pack", label: "nav.pack" },
   { id: "como-funciona", label: "nav.how" },
   { id: "opiniones", label: "nav.reviews" },
-  { id: "dulcinea", label: "nav.dulcinea" },
   { id: "faq", label: "nav.faq" },
 ];
 

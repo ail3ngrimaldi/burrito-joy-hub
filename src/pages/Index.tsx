@@ -12,7 +12,6 @@ import Marquee from "@/components/home/Marquee";
 import PackBuilder from "@/components/home/PackBuilder";
 import WhySection from "@/components/home/WhySection";
 import HowItWorks from "@/components/home/HowItWorks";
-import DulcineaSection from "@/components/home/DulcineaSection";
 import FinalCta from "@/components/home/FinalCta";
 import { useCart } from "@/contexts/CartContext";
 
@@ -33,7 +32,6 @@ const Index = () => {
           <WhySection />
           <HowItWorks />
           <TestimonialsSection />
-          <DulcineaSection />
           <ValueProposition />
           <FinalCta />
         </main>

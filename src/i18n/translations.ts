@@ -54,7 +54,6 @@ export const translations = {
     "nav.pack": "Armá tu pack",
     "nav.how": "Cómo funciona",
     "nav.reviews": "Opiniones",
-    "nav.dulcinea": "Dulcinea",
     "nav.cart": "Tu carrito",
 
     // Hero
@@ -98,7 +97,7 @@ export const translations = {
     "pack.eyebrow": "Tu semana, resuelta",
     "pack.title1": "Armá tu pack.",
     "pack.title2": "Llená el freezer.",
-    "pack.aside": "Elegí cuántos querés y repartilos entre tus gustos favoritos. El total siempre se mantiene.",
+    "pack.aside": "Elegí cuántos querés y repartilos entre tus gustos favoritos. Si sacás uno, lo pasamos a otro gusto: el pack siempre queda completo.",
     "pack.totalLabel": "total del pack",
     "pack.units": "{n} burritos",
     "pack.step1": "01 · cuántos",
@@ -118,6 +117,8 @@ export const translations = {
     "pack.shareText": "Mi pack de Los Burritos de Dulcinea:",
     "pack.noStock": "sin stock",
     "pack.copied": "Copiamos tu pack para que lo compartas",
+    "pack.movedTo": "Lo pasamos a {name}: el pack sigue completo",
+    "pack.takenFrom": "Lo sacamos de {name}: el pack sigue completo",
 
     // Por qué Dulcinea
     "why.eyebrow": "Por qué Dulcinea",
@@ -149,17 +150,6 @@ export const translations = {
     "how.4.title": "Disfrutá",
     "how.4.text": "Guardalos en el freezer hasta 3 meses y calentalos cuando tengas hambre.",
     "how.note": "y listo!",
-
-    // Dulcinea
-    "dog.intro": "todo empezó con ella...",
-    "dog.eyebrow": "Detrás del nombre",
-    "dog.hand": "nuestra dulcinea",
-    "dog.title1": "Ni Dulcinea",
-    "dog.title2": "se resistía.",
-    "dog.text": "Dulcinea fue nuestra perrita y le dio nombre a Los Burritos de Dulcinea. Le encantaban: alcanzaba con calentar uno para que apareciera en la cocina a pedir su parte. Hoy es nuestro personaje y la mejor prueba de que son así de tentadores.",
-    "dog.sign": "siempre en nuestra cocina",
-    "dog.cta": "Tentate",
-    "dog.alt": "Dulcinea, la perrita cocker que le dio nombre a Los Burritos de Dulcinea",
 
     // Mayoristas
     "wholesale.title": "¿Tenés un comercio?",
@@ -296,7 +286,6 @@ export const translations = {
     "nav.pack": "Build your pack",
     "nav.how": "How it works",
     "nav.reviews": "Reviews",
-    "nav.dulcinea": "Dulcinea",
     "nav.cart": "Your cart",
 
     // Hero
@@ -340,7 +329,7 @@ export const translations = {
     "pack.eyebrow": "Your week, sorted",
     "pack.title1": "Build your pack.",
     "pack.title2": "Fill the freezer.",
-    "pack.aside": "Choose how many you want and split them among your favorite flavors. The total always stays the same.",
+    "pack.aside": "Choose how many you want and split them among your favorite flavors. Take one out and we move it to another flavor: your pack is always complete.",
     "pack.totalLabel": "pack total",
     "pack.units": "{n} burritos",
     "pack.step1": "01 · how many",
@@ -360,6 +349,8 @@ export const translations = {
     "pack.shareText": "My Los Burritos de Dulcinea pack:",
     "pack.noStock": "out of stock",
     "pack.copied": "We copied your pack so you can share it",
+    "pack.movedTo": "Moved to {name}: your pack is still complete",
+    "pack.takenFrom": "Taken from {name}: your pack is still complete",
 
     // Why Dulcinea
     "why.eyebrow": "Why Dulcinea",
@@ -391,17 +382,6 @@ export const translations = {
     "how.4.title": "Enjoy",
     "how.4.text": "Keep them in the freezer for up to 3 months and heat them up whenever you're hungry.",
     "how.note": "that's it!",
-
-    // Dulcinea
-    "dog.intro": "it all started with her...",
-    "dog.eyebrow": "Behind the name",
-    "dog.hand": "our dulcinea",
-    "dog.title1": "Not even Dulcinea",
-    "dog.title2": "could resist.",
-    "dog.text": "Dulcinea was our little dog, and she gave Los Burritos de Dulcinea its name. She loved them: all it took was heating one up for her to show up in the kitchen asking for her share. Today she's our mascot and the best proof of how tempting they are.",
-    "dog.sign": "always in our kitchen",
-    "dog.cta": "Treat yourself",
-    "dog.alt": "Dulcinea, the little cocker spaniel who gave Los Burritos de Dulcinea its name",
 
     // Wholesale
     "wholesale.title": "Do you run a business?",

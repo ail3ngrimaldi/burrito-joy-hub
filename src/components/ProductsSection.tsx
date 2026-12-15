@@ -1,15 +1,17 @@
+import { useMemo } from "react";
 import { motion, useReducedMotion, useTransform } from "framer-motion";
 import ProductCard from "./ProductCard";
 import { products, type Product } from "@/config/site";
 import { useProductStock } from "@/hooks/useProductStock";
 import { useI18n } from "@/contexts/I18nContext";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { productHasStock } from "@/lib/ordering";
+import { productHasStock, withStockFirst } from "@/lib/ordering";
 import { LineReveal, Reveal, ScrollReveal, useElementProgress } from "./home/motion";
 
 /**
  * La carta: título grande, de a dos cards con la columna derecha escalonada
  * (y con su propio parallax). Las cards aparecen a medida que se scrollea.
+ * Los gustos con stock van siempre arriba.
  */
 const ProductsSection = () => {
   const { data: stockMap, isLoading } = useProductStock();
@@ -18,6 +20,8 @@ const ProductsSection = () => {
   const reduce = useReducedMotion();
   const { ref, progress } = useElementProgress<HTMLElement>();
   const rightY = useTransform(progress, [0, 1], reduce || !twoColumns ? [0, 0] : [70, -70]);
+  // Mientras carga el stock, el orden de la carta; después, los que tienen stock primero
+  const ordered = useMemo(() => (isLoading ? products : withStockFirst(products, stockMap)), [isLoading, stockMap]);
 
   const card = (product: Product, idx: number) => {
     // Mientras carga el stock mostramos todo disponible para no "parpadear"
@@ -51,10 +55,10 @@ const ProductsSection = () => {
         </div>
 
         {twoColumns ? (
-          // Dos columnas en el orden de la carta (01, 02, 03…, así se recorren bien con teclado):
+          // Dos columnas en orden (01, 02, 03…, así se recorren bien con teclado):
           // las de la derecha arrancan más abajo y se mueven a otra velocidad
           <div className="grid grid-cols-2 items-start gap-x-8 gap-y-12 pb-24 lg:gap-x-12 lg:gap-y-14 lg:pb-32">
-            {products.map((p, i) =>
+            {ordered.map((p, i) =>
               i % 2 === 0 ? (
                 card(p, i)
               ) : (
@@ -65,7 +69,7 @@ const ProductsSection = () => {
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-12">{products.map((p, i) => card(p, i))}</div>
+          <div className="flex flex-col gap-12">{ordered.map((p, i) => card(p, i))}</div>
         )}
       </div>
     </section>

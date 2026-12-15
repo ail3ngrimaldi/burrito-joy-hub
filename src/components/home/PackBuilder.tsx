@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Dumbbell, Minus, Plus, Share2, Truck, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
@@ -8,7 +8,7 @@ import { useI18n } from "@/contexts/I18nContext";
 import { useProductStock } from "@/hooks/useProductStock";
 import { getProductI18n } from "@/i18n/products";
 import type { TranslationKey } from "@/i18n/translations";
-import { formatPrice, getProductStock, saleVariant, weightFor } from "@/lib/ordering";
+import { formatPrice, getProductStock, saleVariant, weightFor, withStockFirst } from "@/lib/ordering";
 import SectionHeading from "./SectionHeading";
 import { Reveal } from "./motion";
 
@@ -47,15 +47,39 @@ const distribute = (total: number, ids: string[], stockOf: (id: string) => numbe
   return counts;
 };
 
-/** Armá tu pack: elegís cuántos burritos y los repartís entre tus gustos. */
+/** Un pase de un burrito de un gusto a otro. */
+type Move = { from: string; to: string };
+
+/** Saca de la lista el último pase que cumpla la condición y lo devuelve. */
+const takeLast = (moves: Move[], match: (m: Move) => boolean) => {
+  for (let i = moves.length - 1; i >= 0; i--) if (match(moves[i])) return moves.splice(i, 1)[0];
+  return undefined;
+};
+
+/**
+ * Armá tu pack: elegís cuántos burritos y los repartís entre tus gustos.
+ * El pack siempre queda completo: lo que sacás de un gusto pasa a otro, y lo que sumás sale de otro.
+ */
 const PackBuilder = () => {
   const { t, lang } = useI18n();
   const { addItem, openCart } = useCart();
   const { data: stockMap, isLoading } = useProductStock();
   const [packSize, setPackSize] = useState(6);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  // Gusto que tocó la persona y los pases que hicimos mientras tanto: así + y − sobre un mismo gusto
+  // se deshacen entre sí (lo que sacás vuelve de donde vino)
+  const streak = useRef<{ id: string; moves: Move[] } | null>(null);
+  // Gusto que acaba de recibir o ceder un burrito sin que lo toques: se resalta un instante
+  const [flash, setFlash] = useState<{ id: string; n: number } | null>(null);
+  const [announcement, setAnnouncement] = useState("");
 
-  const items = useMemo(() => products.filter((p) => p.available), []);
+  // Los gustos con stock arriba. La lista sólo cambia si un gusto se queda sin stock (o vuelve a tener),
+  // así cada actualización del stock no reinicia lo que eligió la persona
+  const forSale = useMemo(() => products.filter((p) => p.available), []);
+  const sorted = isLoading ? forSale : withStockFirst(forSale, stockMap);
+  const orderKey = sorted.map((p) => p.id).join(",");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const items = useMemo(() => sorted, [orderKey]);
   const ids = useMemo(() => items.map((p) => p.id), [items]);
   const byId = useMemo(() => Object.fromEntries(items.map((p) => [p.id, p])) as Record<string, Product>, [items]);
 
@@ -65,36 +89,71 @@ const PackBuilder = () => {
   // Al cambiar de pack (o cuando llega el stock) se vuelve a repartir parejo
   useEffect(() => {
     setCounts(distribute(packSize, ids, stockOf));
+    streak.current = null;
+    setFlash(null);
+    setAnnouncement("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [packSize, isLoading, ids]);
 
-  const filled = ids.reduce((sum, id) => sum + (counts[id] ?? 0), 0);
+  const units = (id: string) => counts[id] ?? 0;
+  const hasRoom = (id: string) => units(id) < stockOf(id);
+  const filled = ids.reduce((sum, id) => sum + units(id), 0);
   const complete = filled === packSize;
-  const chosen = ids.filter((id) => (counts[id] ?? 0) > 0).map((id) => byId[id]);
+  const chosen = ids.filter((id) => units(id) > 0).map((id) => byId[id]);
   const total = chosen.reduce((sum, p) => sum + counts[p.id] * p.price, 0);
   const protein = chosen.reduce((sum, p) => sum + counts[p.id] * (p.nutrition?.protein ?? 0), 0);
   const proteinIsPartial = chosen.some((p) => !p.nutrition);
 
-  const inc = (id: string) =>
-    setCounts((prev) => {
-      const next = { ...prev };
-      if ((next[id] ?? 0) >= stockOf(id)) return prev;
-      const current = ids.reduce((sum, k) => sum + (next[k] ?? 0), 0);
-      if (current >= packSize) {
-        // Pack lleno: el total se mantiene, le sacamos uno al gusto que más tiene
-        const donor = ids
-          .filter((k) => k !== id && (next[k] ?? 0) > 0)
-          .sort((a, b) => (next[b] ?? 0) - (next[a] ?? 0))[0];
-        if (!donor) return prev;
-        next[donor] -= 1;
-      }
-      next[id] = (next[id] ?? 0) + 1;
-      return next;
-    });
-
-  const dec = (id: string) => setCounts((prev) => ((prev[id] ?? 0) > 0 ? { ...prev, [id]: prev[id] - 1 } : prev));
-
   const nameOf = (p: Product) => getProductI18n(p.id, lang, p).name;
+
+  /** El gusto con menos burritos de la lista; en empate, el primero. */
+  const fewest = (list: string[]) =>
+    list.reduce<string | undefined>((best, k) => (best === undefined || units(k) < units(best) ? k : best), undefined);
+
+  /** Los pases hechos desde que la persona empezó a tocar este gusto. */
+  const movesFor = (id: string) => {
+    if (streak.current?.id !== id) streak.current = { id, moves: [] };
+    return streak.current.moves;
+  };
+
+  /** Pasa un burrito de un gusto a otro (el total no cambia) y avisa cuál fue el otro gusto. */
+  const transfer = (from: string, to: string, other: string, message: string) => {
+    setCounts({ ...counts, [from]: units(from) - 1, [to]: units(to) + 1 });
+    setFlash((prev) => ({ id: other, n: (prev?.n ?? 0) + 1 }));
+    // El espacio alternado hace que el lector de pantalla repita el aviso aunque el texto sea el mismo
+    setAnnouncement((prev) => (prev.endsWith("\u00a0") ? message : `${message}\u00a0`));
+  };
+
+  const inc = (id: string) => {
+    if (!hasRoom(id)) return;
+    if (filled < packSize) {
+      // Pack incompleto (no alcanzó el stock para llenarlo): sólo suma
+      setCounts({ ...counts, [id]: units(id) + 1 });
+      return;
+    }
+    const moves = movesFor(id);
+    // Si recién le sacamos uno a este gusto, vuelve del que lo recibió. Si no, sale del gusto que menos
+    // tiene (en empate, el de más abajo), así no se tocan los que venís sumando
+    const undo = takeLast(moves, (m) => m.from === id && units(m.to) > 0);
+    const donor = undo?.to ?? fewest([...ids].reverse().filter((k) => k !== id && units(k) > 0));
+    if (!donor) return;
+    if (!undo) moves.push({ from: donor, to: id });
+    transfer(donor, id, donor, t("pack.takenFrom", { name: nameOf(byId[donor]) }));
+  };
+
+  const dec = (id: string) => {
+    if (units(id) === 0) return;
+    const moves = movesFor(id);
+    // Si recién lo sumamos desde otro gusto, vuelve a ese. Si no, pasa al gusto del pack que menos tiene;
+    // si no queda otro en el pack, al primero de la lista con stock
+    const undo = takeLast(moves, (m) => m.to === id && hasRoom(m.from));
+    const others = ids.filter((k) => k !== id && hasRoom(k));
+    const inPack = others.filter((k) => units(k) > 0);
+    const receiver = undo?.from ?? fewest(inPack.length > 0 ? inPack : others);
+    if (!receiver) return;
+    if (!undo) moves.push({ from: id, to: receiver });
+    transfer(id, receiver, receiver, t("pack.movedTo", { name: nameOf(byId[receiver]) }));
+  };
 
   const addPack = () => {
     chosen.forEach((p) =>
@@ -173,20 +232,35 @@ const PackBuilder = () => {
             </div>
 
             <p className="eyebrow mb-4 mt-10 text-brand-cream/60">{t("pack.step2")}</p>
-            {/* Gustos: dos columnas de tres */}
+            <p className="sr-only" aria-live="polite">
+              {announcement}
+            </p>
+            {/* Gustos: dos columnas de tres, los que tienen stock arriba */}
             <ul className="grid grid-cols-2 gap-2.5 md:gap-3">
               {items.map((p) => {
                 const stock = stockOf(p.id);
-                const count = counts[p.id] ?? 0;
-                const canTakeFromOthers = ids.some((k) => k !== p.id && (counts[k] ?? 0) > 0);
+                const count = units(p.id);
+                const canTakeFromOthers = ids.some((k) => k !== p.id && units(k) > 0);
+                const canGiveToOthers = ids.some((k) => k !== p.id && hasRoom(k));
                 const name = nameOf(p);
                 return (
                   <li
                     key={p.id}
-                    className={`flex flex-col gap-3 rounded-2xl border p-3 transition-colors duration-300 md:p-4 ${
+                    className={`relative flex flex-col gap-3 rounded-2xl border p-3 transition-colors duration-300 md:p-4 ${
                       count > 0 ? "border-brand-cream/35 bg-brand-cream/[0.07]" : "border-brand-cream/15"
                     } ${stock === 0 ? "opacity-50" : ""}`}
                   >
+                    {/* Se ilumina cuando le pasamos (o le sacamos) un burrito por otro gusto */}
+                    {flash?.id === p.id && (
+                      <motion.span
+                        key={flash.n}
+                        aria-hidden
+                        initial={{ opacity: 1 }}
+                        animate={{ opacity: 0 }}
+                        transition={{ duration: 1.1, ease: "easeOut" }}
+                        className="pointer-events-none absolute -inset-px rounded-2xl border-2 border-brand-cream bg-brand-cream/10"
+                      />
+                    )}
                     {/* En celu: foto arriba y nombre abajo; desde sm: foto a la izquierda */}
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_1fr] sm:gap-x-3">
                       <img
@@ -215,7 +289,7 @@ const PackBuilder = () => {
                         <>
                           <button
                             onClick={() => dec(p.id)}
-                            disabled={count === 0}
+                            disabled={count === 0 || !canGiveToOthers}
                             aria-label={`${t("cart.decrease")}: ${name}`}
                             className="flex h-8 w-8 items-center justify-center rounded-full border border-brand-cream/25 transition-colors hover:border-brand-cream hover:bg-brand-cream hover:text-brand-bordo disabled:pointer-events-none disabled:opacity-30 md:h-9 md:w-9"
                           >

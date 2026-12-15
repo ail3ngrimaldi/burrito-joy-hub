@@ -59,6 +59,12 @@ export const getProductStock = (product: Product, stockMap: ProductStockMap | un
 export const productHasStock = (product: Product, stockMap: ProductStockMap | undefined) =>
   getProductStock(product, stockMap) > 0;
 
+/** Los gustos que se pueden comprar van primero; dentro de cada grupo se respeta el orden de la carta. */
+export const withStockFirst = (list: Product[], stockMap: ProductStockMap | undefined) => {
+  const forSale = (p: Product) => (p.available && productHasStock(p, stockMap) ? 1 : 0);
+  return [...list].sort((a, b) => forSale(b) - forSale(a));
+};
+
 /** Peso del burrito (algún gusto puede tener uno propio). */
 export const weightFor = (product: Product) => customWeights[product.id] ?? burritoWeight;
 
