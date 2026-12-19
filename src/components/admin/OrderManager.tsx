@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { products } from "@/config/site";
+import { products, SALE_SIZE } from "@/config/site";
+import { activeVariants } from "@/lib/ordering";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,9 +29,19 @@ type OrderStatus = Database["public"]["Enums"]["order_status"];
 interface OrderItem {
   productId: string;
   variantId?: string;
+  // Se vende un solo tamaño ("M"); "L" (ex XL) solo aparece en pedidos viejos
   size: string;
   quantity: number;
+  // Precio guardado del ítem (para no cambiarle el precio a un XL viejo al editar)
+  unitPrice?: number;
 }
+
+/** Al elegir un gusto: si se vende con una sola variante (pollo palta: queso fresco), va sola. */
+const defaultVariantId = (productId: string) => {
+  const product = products.find((p) => p.id === productId);
+  const active = product ? activeVariants(product) : [];
+  return active.length === 1 ? active[0].id : undefined;
+};
 
 const statusLabels: Record<string, string> = {
   pendiente: "Pendiente",
@@ -72,7 +83,7 @@ const OrderManager = () => {
   const [customerPhone, setCustomerPhone] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [notes, setNotes] = useState("");
-  const [items, setItems] = useState<OrderItem[]>([{ productId: "", size: "R", quantity: 1 }]);
+  const [items, setItems] = useState<OrderItem[]>([{ productId: "", size: SALE_SIZE, quantity: 1 }]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
@@ -96,7 +107,7 @@ const OrderManager = () => {
     setCustomerPhone("");
     setDeliveryDate("");
     setNotes("");
-    setItems([{ productId: "", size: "R", quantity: 1 }]);
+    setItems([{ productId: "", size: SALE_SIZE, quantity: 1 }]);
   };
 
   const openEditDialog = (order: any) => {
@@ -114,9 +125,9 @@ const OrderManager = () => {
     setOriginalItems(orig);
     const formItems: OrderItem[] = (order.order_items || []).map((i: any) => {
       const { productId, variantId } = splitStoredProductId(i.product_id);
-      return { productId, variantId, size: i.size, quantity: i.quantity };
+      return { productId, variantId, size: i.size, quantity: i.quantity, unitPrice: i.unit_price };
     });
-    setItems(formItems.length ? formItems : [{ productId: "", size: "R", quantity: 1 }]);
+    setItems(formItems.length ? formItems : [{ productId: "", size: SALE_SIZE, quantity: 1 }]);
     setOpen(true);
   };
 
@@ -130,10 +141,10 @@ const OrderManager = () => {
       if (validItems.length === 0) throw new Error("Agregá al menos un producto");
       if (!customerName.trim()) throw new Error("Ingresá el nombre del cliente");
 
-      // Validate variants
+      // Validate variants (solo hace falta elegir si el gusto se vende con más de una)
       for (const item of validItems) {
         const product = products.find((p) => p.id === item.productId);
-        if (product?.variants && product.variants.length > 0 && !item.variantId) {
+        if (product && activeVariants(product).length > 1 && !item.variantId) {
           throw new Error(`Seleccioná la variante para ${product.name}`);
         }
       }
@@ -183,7 +194,7 @@ const OrderManager = () => {
           if (available < delta) {
             const label = newNeeds.get(key)?.label || pid;
             throw new Error(
-              `Stock insuficiente: ${label} ${size === "R" ? "REGULAR" : "XL"} (disponible: ${available}, faltan: ${delta})`
+              `Stock insuficiente: ${label}${size === "L" ? " XL" : ""} (disponible: ${available}, faltan: ${delta})`
             );
           }
         }
@@ -194,7 +205,8 @@ const OrderManager = () => {
       const orderItemsRows = validItems.map((item) => {
         const product = products.find((p) => p.id === item.productId);
         const variant = product?.variants?.find((v) => v.id === item.variantId);
-        const price = product?.prices[item.size as "M" | "L"] || 0;
+        // Un XL de un pedido viejo conserva su precio; todo lo demás va al precio actual
+        const price = item.size === "L" && item.unitPrice ? item.unitPrice : product?.price ?? 0;
         total += price * item.quantity;
         return {
           product_id: item.variantId ? `${item.productId}-${item.variantId}` : item.productId,
@@ -356,7 +368,7 @@ const OrderManager = () => {
     },
   });
 
-  const addItem = () => setItems([...items, { productId: "", size: "M", quantity: 1 }]);
+  const addItem = () => setItems([...items, { productId: "", size: SALE_SIZE, quantity: 1 }]);
   const removeItem = (idx: number) => setItems(items.filter((_, i) => i !== idx));
   const updateItem = (idx: number, field: keyof OrderItem, value: string | number | undefined) => {
     const updated = [...items];
@@ -404,19 +416,19 @@ const OrderManager = () => {
                 <Label>Productos</Label>
                 {items.map((item, idx) => {
                   const selectedProduct = products.find((p) => p.id === item.productId);
-                  const hasVariants = selectedProduct?.variants && selectedProduct.variants.length > 0;
-                  const isSingleSize = !!selectedProduct?.singleSize;
+                  const choices = selectedProduct ? activeVariants(selectedProduct) : [];
+                  const chosenVariant = selectedProduct?.variants?.find((v) => v.id === item.variantId);
                   return (
                     <div key={idx} className="space-y-2">
                       <div className="flex gap-2 items-end flex-wrap">
                         <Select value={item.productId} onValueChange={(v) => {
-                          const product = products.find((p) => p.id === v);
                           const updated = [...items];
                           updated[idx] = {
                             ...updated[idx],
                             productId: v,
-                            variantId: undefined,
-                            size: product?.singleSize ? "M" : updated[idx].size,
+                            variantId: defaultVariantId(v),
+                            size: SALE_SIZE,
+                            unitPrice: undefined,
                           };
                           setItems(updated);
                         }}>
@@ -429,19 +441,11 @@ const OrderManager = () => {
                             ))}
                           </SelectContent>
                         </Select>
-                        <Select
-                          value={item.size}
-                          onValueChange={(v) => updateItem(idx, "size", v)}
-                          disabled={isSingleSize}
-                        >
-                          <SelectTrigger className="w-20">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="M">M</SelectItem>
-                            {!isSingleSize && <SelectItem value="L">L</SelectItem>}
-                          </SelectContent>
-                        </Select>
+                        {item.size === "L" && (
+                          <span className="self-center rounded-md border px-2 py-1 text-xs text-muted-foreground" title="Tamaño de un pedido viejo">
+                            XL
+                          </span>
+                        )}
                         <Input
                           type="number"
                           min={1}
@@ -455,19 +459,26 @@ const OrderManager = () => {
                           </Button>
                         )}
                       </div>
-                      {hasVariants && (
+                      {choices.length > 1 ? (
                         <div className="pl-1">
                           <Select value={item.variantId || ""} onValueChange={(v) => updateItem(idx, "variantId", v)}>
                             <SelectTrigger className={`w-full ${!item.variantId ? "border-destructive" : ""}`}>
                               <SelectValue placeholder="⚠️ Elegí tipo de queso (obligatorio)" />
                             </SelectTrigger>
                             <SelectContent>
-                              {selectedProduct.variants!.map((v) => (
+                              {choices.map((v) => (
                                 <SelectItem key={v.id} value={v.id}>{v.label}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
                         </div>
+                      ) : (
+                        chosenVariant && (
+                          <p className="pl-1 text-xs text-muted-foreground">
+                            {chosenVariant.label}
+                            {chosenVariant.discontinued ? " (ya no se vende)" : ""}
+                          </p>
+                        )
                       )}
                     </div>
                   );
@@ -563,7 +574,8 @@ const OrderManager = () => {
                     <div className="text-sm text-muted-foreground mt-1">
                       {order.order_items?.map((item: any) => (
                         <span key={item.id} className="mr-3">
-                          {item.quantity}x {item.product_name} ({item.size})
+                          {item.quantity}x {item.product_name}
+                          {item.size === "L" ? " (XL)" : ""}
                         </span>
                       ))}
                     </div>

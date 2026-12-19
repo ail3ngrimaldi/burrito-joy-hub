@@ -1,319 +1,192 @@
-import { useState, useEffect } from "react";
-import { ShoppingCart, Check, Plus, Minus, ImageOff } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useCart } from "@/contexts/CartContext";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion, useTransform } from "framer-motion";
+import { ArrowRight, Check, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { productSizes, customSizeWeights, type ProductSize, type ProductVariant } from "@/config/site";
-import { type ProductStockMap, getStockForProduct } from "@/hooks/useProductStock";
+import { SALE_SIZE, type Product } from "@/config/site";
+import { useCart } from "@/contexts/CartContext";
 import { useI18n } from "@/contexts/I18nContext";
-import { getProductI18n, getProductTag, getVariantLabel } from "@/i18n/products";
-import notFoundImage from "@/assets/not_found.png";
-
-interface ProductPrices {
-  M: number;
-  L: number;
-}
+import type { ProductStockMap } from "@/hooks/useProductStock";
+import { getProductI18n, getProductTag } from "@/i18n/products";
+import { formatPrice, getProductStock, saleVariant, shortTag, weightFor } from "@/lib/ordering";
+import { useElementProgress } from "./home/motion";
 
 interface ProductCardProps {
-  id: string;
-  name: string;
-  description: string;
-  image: string;
+  product: Product;
+  index: number;
   available: boolean;
-  prices: ProductPrices;
   stockMap?: ProductStockMap;
-  isLoadingStock?: boolean;
-  onClick?: () => void;
-  singleSize?: boolean;
-  nutrition?: {
-    M: { kcal: number; protein: number };
-    L: { kcal: number; protein: number };
-  };
-  tag?: {
-    enabled: boolean;
-    text: string;
-    color?: string;
-  };
-  variants?: ProductVariant[];
+  isLoadingStock: boolean;
 }
 
-const ProductCard = ({
-  id,
-  name,
-  description,
-  image,
-  available,
-  prices,
-  stockMap,
-  isLoadingStock,
-  nutrition,
-  tag,
-  variants,
-  singleSize,
-}: ProductCardProps) => {
+/**
+ * Card de la carta: foto original (sin retocar), número, nombre, precio, descripción,
+ * cantidad y un botón "Lo quiero" bien visible. Se vende un solo tamaño.
+ * Sin stock no cambia la foto: solo el botón pasa a "Sin stock".
+ */
+const ProductCard = ({ product, index, available, stockMap, isLoadingStock }: ProductCardProps) => {
   const { t, lang } = useI18n();
-  const localized = getProductI18n(id, lang, { name, description });
-  const [selectedSize, setSelectedSize] = useState<ProductSize>("M");
-  const [selectedVariant, setSelectedVariant] = useState<string | undefined>(undefined);
+  const { addItem, openCart } = useCart();
+  const reduceMotion = useReducedMotion();
+  const { ref, progress } = useElementProgress();
+  // La foto se desliza apenas dentro de su marco mientras se scrollea
+  const photoY = useTransform(progress, [0, 1], reduceMotion ? ["0%", "0%"] : ["-5%", "5%"]);
+
   const [quantity, setQuantity] = useState(1);
-  const [isAdding, setIsAdding] = useState(false);
-  const { addItem } = useCart();
+  const [added, setAdded] = useState(false);
 
-  const hasVariants = variants && variants.length > 0;
-  const stockProductId = hasVariants && selectedVariant ? `${id}-${selectedVariant}` : id;
-
-  const sizeWeight = customSizeWeights[id]?.[selectedSize] ?? productSizes[selectedSize].weight;
-  const selectedSizeData = { ...productSizes[selectedSize], weight: sizeWeight };
-  const currentPrice = prices[selectedSize];
-  const currentStock = getStockForProduct(stockMap, stockProductId, selectedSize);
-  const maxQuantity = isLoadingStock ? 99 : currentStock;
+  const { name, description } = getProductI18n(product.id, lang, product);
+  const tagText = product.tag?.enabled ? getProductTag(product.id, lang, product.tag.text) : "";
+  const number = String(index + 1).padStart(2, "0");
+  const weight = weightFor(product);
+  // Mientras carga el stock dejamos sumar igual: el carrito y el pedido vuelven a controlar
+  const stock = isLoadingStock ? 99 : getProductStock(product, stockMap);
+  const canBuy = available && stock > 0;
 
   useEffect(() => {
-    if (!isLoadingStock && quantity > currentStock && currentStock > 0) {
-      setQuantity(currentStock);
-    }
-  }, [currentStock, isLoadingStock, quantity]);
+    if (stock > 0 && quantity > stock) setQuantity(stock);
+  }, [stock, quantity]);
 
-  const handleQuantityChange = (delta: number) => {
-    const newQty = quantity + delta;
-    if (newQty >= 1 && newQty <= maxQuantity) {
-      setQuantity(newQty);
-    }
-  };
-
-  const handleAddToCart = () => {
-    if (hasVariants && !selectedVariant) {
-      toast.error(t("products.selectCheese"));
-      return;
-    }
-
-    if (!isLoadingStock && currentStock < quantity) {
-      toast.error(t("products.onlyAvailable", { n: currentStock }));
-      return;
-    }
-
-    const variantData = hasVariants ? variants.find((v) => v.id === selectedVariant) : undefined;
-    const variantLabelLocalized = variantData
-      ? getVariantLabel(variantData.id, lang, variantData.label)
-      : undefined;
-
+  const handleWant = () => {
+    if (!canBuy) return;
     addItem(
       {
-        productId: id,
-        productName: variantLabelLocalized ? `${localized.name} (${variantLabelLocalized})` : localized.name,
-        size: selectedSize,
-        weight: selectedSizeData.weight,
-        price: currentPrice,
-        variant: selectedVariant,
-        variantLabel: variantLabelLocalized,
+        productId: product.id,
+        productName: name,
+        size: SALE_SIZE,
+        weight,
+        price: product.price,
+        // Pollo palta va siempre con queso fresco: el stock se descuenta de esa variante
+        variant: saleVariant(product)?.id,
       },
       quantity
     );
-
-    setIsAdding(true);
     toast.success(
       t("products.addedToCart", {
         n: quantity,
-        name: localized.name,
-        size: selectedSizeData.label,
+        name,
+        plural: quantity > 1 ? "s" : "",
       }),
-      { duration: 2000 }
+      { duration: 3500, action: { label: t("nav.cart"), onClick: openCart } }
     );
-
-    setTimeout(() => {
-      setIsAdding(false);
+    setAdded(true);
+    window.setTimeout(() => {
+      setAdded(false);
       setQuantity(1);
-    }, 1000);
+    }, 1400);
   };
 
-  const sizes: ProductSize[] = singleSize ? ["M"] : ["M", "L"];
-  const getSizeStock = (size: ProductSize) => getStockForProduct(stockMap, stockProductId, size);
-  const getSizeWeight = (size: ProductSize) => customSizeWeights[id]?.[size] ?? productSizes[size].weight;
-
-  const tagText = tag?.enabled ? getProductTag(id, lang, tag.text) : "";
-
   return (
-    <div
-      className={`group bg-card border border-border overflow-hidden transition-all duration-300 ${
-        available ? "hover:border-foreground/30" : "opacity-50"
-      }`}
-    >
-      {/* Image */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
-        {tag?.enabled && (
-          <div className="absolute top-3 right-3 z-10">
-            <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-[10px] uppercase tracking-wider font-bold ${tag.color || 'bg-burrito-orange'} text-white shadow-md`}>
-              {tagText}
-            </span>
-          </div>
-        )}
-        {image === notFoundImage ? (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2">
-            <ImageOff className="w-10 h-10 text-muted-foreground/40" />
-            <span className="text-muted-foreground/60 text-xs">{t("products.imageUnavailable")}</span>
-          </div>
-        ) : (
-          <img
-            src={image}
-            alt={`Burrito ${localized.name}`}
-            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${
-              available ? "" : "grayscale"
-            }`}
+    <article className="group">
+      {/* Foto */}
+      <div ref={ref} className="relative aspect-[5/4] overflow-hidden rounded-[1.75rem] bg-[#ececea]">
+        <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+          <motion.img
+            src={product.photo ?? product.image}
+            alt={`Burrito ${name}`}
+            loading="lazy"
+            draggable={false}
+            style={{ y: photoY }}
+            className="absolute inset-x-0 -top-[6%] h-[112%] w-full select-none object-cover"
           />
-        )}
-        {!available && (
-          <div className="absolute inset-0 bg-background/70 flex items-center justify-center">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
-              {t("products.outOfStock")}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="p-5">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="font-display text-lg font-bold text-foreground">
-            {localized.name}
-          </h3>
-         {available ? (
-          <p className="font-display text-lg font-bold text-foreground">
-            ${currentPrice.toLocaleString("es-AR")}
-          </p>
-          ) : singleSize ? (
-          <p className="font-display text-sm font-bold text-muted-foreground">
-            ${prices.M.toLocaleString("es-AR")}
-          </p>
-          ) : (
-          <p className="font-display text-sm font-bold text-muted-foreground">
-            ${prices.M.toLocaleString("es-AR")} — ${prices.L.toLocaleString("es-AR")}
-          </p>
-          )}
         </div>
-        <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-          {localized.description}
-        </p>
-
-        {nutrition && (
-        <div className="flex gap-2 mb-4">
-          <span className="text-xs px-2 py-1 bg-secondary border border-border text-muted-foreground">
-            {t("products.kcal", { n: nutrition[selectedSize].kcal })}
-          </span>
-          <span className="text-xs px-2 py-1 bg-secondary border border-border text-muted-foreground">
-            {t("products.protein", { n: nutrition[selectedSize].protein })}
-          </span>
-        </div>
-        )}
 
         {available && (
-          <>
-            {/* Variant selector (e.g. cheese type) */}
-            {hasVariants && (
-              <div className="mb-4">
-                <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wider">{t("products.chooseCheese")}</p>
-                <div className="flex gap-2">
-                  {variants.map((variant) => (
-                    <button
-                      key={variant.id}
-                      onClick={() => {
-                        setSelectedVariant(variant.id);
-                        setQuantity(1);
-                      }}
-                      className={`flex-1 py-2 text-xs uppercase tracking-wider font-medium transition-all border ${
-                        selectedVariant === variant.id
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border text-foreground hover:border-foreground"
-                      }`}
-                    >
-                      {getVariantLabel(variant.id, lang, variant.label)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Size selector */}
-            <div className="flex gap-2 mb-4">
-              {sizes.map((size) => {
-                const sizeStock = getSizeStock(size);
-                const isOutOfStock = !isLoadingStock && sizeStock === 0 && (!hasVariants || selectedVariant);
-
-                return (
-                  <button
-                    key={size}
-                    onClick={() => !isOutOfStock && setSelectedSize(size)}
-                    disabled={!!isOutOfStock}
-                    className={`flex-1 py-2 text-xs uppercase tracking-wider font-medium transition-all border ${
-                      isOutOfStock
-                        ? "border-border text-muted-foreground/40 cursor-not-allowed"
-                        : selectedSize === size
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-border text-foreground hover:border-foreground"
-                    }`}
-                  >
-                    {productSizes[size].label} · {isOutOfStock ? t("products.sold.out") : getSizeWeight(size)}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Quantity + Add */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => handleQuantityChange(-1)}
-                  disabled={quantity <= 1}
-                  className="w-8 h-8 border border-border flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-colors disabled:opacity-30"
-                >
-                  <Minus className="w-3 h-3" />
-                </button>
-                <span className="w-6 text-center text-sm font-medium">{quantity}</span>
-                <button
-                  onClick={() => handleQuantityChange(1)}
-                  disabled={quantity >= maxQuantity}
-                  className="w-8 h-8 border border-border flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-colors disabled:opacity-30"
-                >
-                  <Plus className="w-3 h-3" />
-                </button>
-              </div>
-
-              <Button
-                onClick={handleAddToCart}
-                disabled={isAdding || (hasVariants && !selectedVariant)}
-                variant="default"
-                size="sm"
-                className="uppercase tracking-wider text-xs"
-              >
-                {isAdding ? (
-                  <>
-                    <Check className="w-3 h-3" />
-                    {t("products.added")}
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart className="w-3 h-3" />
-                    {t("products.add")}
-                  </>
-                )}
-              </Button>
-            </div>
-
-            {/* Low stock warning */}
-            {!isLoadingStock && (!hasVariants || selectedVariant) && currentStock > 0 && currentStock <= 5 && (
-              <p className="text-xs text-accent font-medium mt-3">
-                {t("products.lowStock", { n: currentStock })}
-              </p>
-            )}
-          </>
+          <span className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 font-display text-[10px] font-medium uppercase tracking-[0.18em] text-foreground shadow-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-burrito-green" />
+            {t("menu.available")}
+          </span>
+        )}
+        {tagText && (
+          <span
+            className={`absolute right-4 top-4 z-10 max-w-[58%] truncate rounded-full px-3 py-1.5 text-xs font-semibold shadow-sm ${
+              product.tag?.color ? `${product.tag.color} text-white` : "bg-brand-orange text-brand-cream"
+            }`}
+          >
+            {shortTag(tagText)}
+          </span>
         )}
 
-        {!available && (
-          <p className="text-xs uppercase tracking-widest text-muted-foreground text-center py-2">
-            {t("products.inProduction")}
-          </p>
-        )}
+        <span className="absolute bottom-3 left-5 font-title text-4xl font-semibold leading-none text-brand-orange md:bottom-4 md:left-6 md:text-5xl">
+          {number}
+        </span>
       </div>
-    </div>
+
+      {/* Texto */}
+      <div className="pt-6">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="font-title text-2xl font-semibold uppercase leading-none text-foreground md:text-[1.75rem]">
+            {name}
+          </h3>
+          <p className="shrink-0 font-title text-xl font-semibold leading-none text-brand-orange md:text-2xl">
+            {formatPrice(product.price)}
+          </p>
+        </div>
+        <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground">{description}</p>
+
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {product.nutrition && (
+            <>
+              <li className="rounded-full bg-background/70 px-3 py-1 text-xs font-medium text-foreground/80">
+                {t("menu.protein", { n: product.nutrition.protein })}
+              </li>
+              <li className="rounded-full bg-background/70 px-3 py-1 text-xs font-medium text-foreground/80">
+                {t("menu.kcal", { n: product.nutrition.kcal })}
+              </li>
+            </>
+          )}
+          <li className="rounded-full bg-background/70 px-3 py-1 text-xs font-medium text-foreground/80">{weight}</li>
+        </ul>
+
+        {/* Cantidad + Lo quiero */}
+        <div className="mt-5 flex items-stretch gap-3">
+          <div className={`flex items-center rounded-full border border-foreground/15 p-1 ${canBuy ? "" : "opacity-40"}`}>
+            <button
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={!canBuy || quantity <= 1}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-foreground/5 disabled:opacity-30"
+              aria-label={`${t("cart.decrease")}: ${name}`}
+            >
+              <Minus className="h-4 w-4" />
+            </button>
+            <span className="w-7 text-center font-display text-lg font-semibold tabular-nums" aria-live="polite">
+              {quantity}
+            </span>
+            <button
+              onClick={() => setQuantity((q) => Math.min(stock, q + 1))}
+              disabled={!canBuy || quantity >= stock}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-foreground/5 disabled:opacity-30"
+              aria-label={`${t("cart.increase")}: ${name}`}
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+
+          <button
+            onClick={handleWant}
+            disabled={!canBuy}
+            className={`group/btn flex min-h-[3.5rem] flex-1 items-center justify-center gap-3 rounded-full px-5 font-display text-[13px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 ${
+              canBuy
+                ? "bg-brand-orange text-brand-cream shadow-[0_16px_32px_-14px_rgba(189,79,3,0.85)] hover:-translate-y-0.5 hover:bg-brand-bordo hover:shadow-[0_18px_34px_-14px_rgba(110,2,4,0.8)]"
+                : "cursor-not-allowed border border-foreground/15 text-muted-foreground"
+            }`}
+          >
+            {!canBuy ? (
+              t("menu.soldOut")
+            ) : added ? (
+              <>
+                <Check className="h-4 w-4" />
+                {t("products.added")}
+              </>
+            ) : (
+              <>
+                {t("menu.want")}
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </article>
   );
 };
 

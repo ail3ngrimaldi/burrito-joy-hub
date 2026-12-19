@@ -8,7 +8,7 @@ const LanguageToggle = () => {
   return (
     <button
       onClick={() => setLang(next)}
-      className="flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+      className="flex items-center gap-1.5 font-display text-xs uppercase tracking-widest opacity-70 hover:opacity-100 transition-opacity"
       aria-label={`Switch language to ${next.toUpperCase()}`}
       title={lang === "es" ? "English" : "Español"}
     >

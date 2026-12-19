@@ -8,12 +8,12 @@ export const productI18n: Record<
 > = {
   bondiocheddar: {
     es: {
-      name: "Bondiocheddar",
+      name: "Bondiola BBQ",
       description:
         "Bondiola desmechada cocinada a fuego lento, con cebolla caramelizada, zanahorias en cubo y cheddar fundido. Contundente e irresistible.",
     },
     en: {
-      name: "Bondiocheddar",
+      name: "Bondiola BBQ",
       description:
         "Slow-cooked shredded pork shoulder with caramelized onion, diced carrots and melted cheddar. Hearty and irresistible.",
     },
@@ -22,12 +22,12 @@ export const productI18n: Record<
     es: {
       name: "Pollo Palta",
       description:
-        "Suprema en cubos sazonada mezclada con cebolla y morrón salteados, palta embebida en aceite, limón y cheddar fundido. Fresco y sabroso.",
+        "Suprema en cubos sazonada mezclada con cebolla y morrón salteados, palta embebida en aceite, limón y queso fresco. Fresco y sabroso.",
     },
     en: {
       name: "Chicken Avocado",
       description:
-        "Seasoned diced chicken breast mixed with sautéed onion and bell pepper, avocado in oil, lemon and melted cheddar. Fresh and flavorful.",
+        "Seasoned diced chicken breast mixed with sautéed onion and bell pepper, avocado in oil, lemon and fresh cheese. Fresh and flavorful.",
     },
   },
   bolognesa: {
@@ -104,12 +104,6 @@ export const productTagI18n: Record<string, Record<Language, string>> = {
   },
 };
 
-// Variantes (tipo de queso)
-export const productVariantI18n: Record<string, Record<Language, string>> = {
-  cremalight: { es: "Queso crema light", en: "Light cream cheese" },
-  cheddar: { es: "Queso cheddar", en: "Cheddar cheese" },
-};
-
 export const getProductI18n = (
   id: string,
   lang: Language,
@@ -119,8 +113,3 @@ export const getProductI18n = (
 export const getProductTag = (id: string, lang: Language, fallback?: string) =>
   productTagI18n[id]?.[lang] ?? fallback ?? "";
 
-export const getVariantLabel = (
-  variantId: string,
-  lang: Language,
-  fallback: string
-) => productVariantI18n[variantId]?.[lang] ?? fallback;

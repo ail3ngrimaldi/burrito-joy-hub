@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { products, type ProductSize } from "@/config/site";
+import { products, SALE_SIZE } from "@/config/site";
+import { saleVariant, stockKeyFor } from "@/lib/ordering";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { Save, TrendingUp } from "lucide-react";
-import { useMemo } from "react";
 
 interface StockRow {
   id: string;
@@ -17,8 +17,24 @@ interface StockRow {
   quantity: number;
 }
 
+/**
+ * Una fila por gusto de la carta, en el mismo orden: se vende un solo tamaño
+ * y pollo palta solo con queso fresco (su stock se guarda como "mexican-chicken-cheddar").
+ * Las filas viejas (XL, queso cremoso) siguen en la base pero ya no se muestran ni se venden.
+ */
+const SOLD = products.map((p) => {
+  const variant = saleVariant(p);
+  return {
+    key: stockKeyFor(p),
+    name: variant ? `${p.name} · ${variant.label}` : p.name,
+    price: p.price,
+    available: p.available,
+  };
+});
+
 const StockManager = () => {
   const queryClient = useQueryClient();
+  // Cantidades editadas, por clave de stock
   const [edits, setEdits] = useState<Record<string, number>>({});
 
   const { data: stock, isLoading } = useQuery({
@@ -33,12 +49,15 @@ const StockManager = () => {
     },
   });
 
-  const updateMutation = useMutation({
-    mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
+  const saveMutation = useMutation({
+    mutationFn: async (rows: { product_id: string; quantity: number }[]) => {
+      // upsert: si un gusto todavía no tiene su fila de stock, la crea
       const { error } = await supabase
         .from("product_stock")
-        .update({ quantity })
-        .eq("id", id);
+        .upsert(
+          rows.map((r) => ({ ...r, size: SALE_SIZE })),
+          { onConflict: "product_id,size" }
+        );
       if (error) throw error;
     },
     onSuccess: () => {
@@ -47,14 +66,17 @@ const StockManager = () => {
     },
   });
 
+  const savedQuantity = (key: string) =>
+    stock?.find((r) => r.product_id === key && r.size === SALE_SIZE)?.quantity ?? 0;
+
+  const getValue = (key: string) => (edits[key] !== undefined ? edits[key] : savedQuantity(key));
+
   const handleSaveAll = async () => {
     const entries = Object.entries(edits);
     if (entries.length === 0) return;
 
     try {
-      for (const [id, quantity] of entries) {
-        await updateMutation.mutateAsync({ id, quantity });
-      }
+      await saveMutation.mutateAsync(entries.map(([product_id, quantity]) => ({ product_id, quantity })));
       setEdits({});
       toast.success("Stock actualizado");
     } catch {
@@ -62,29 +84,7 @@ const StockManager = () => {
     }
   };
 
-  const getProductName = (productId: string) => {
-    return products.find((p) => p.id === productId)?.name || productId;
-  };
-
-  const getValue = (row: StockRow) => {
-    return edits[row.id] !== undefined ? edits[row.id] : row.quantity;
-  };
-
-  const getUnitPrice = (productId: string, size: string): number => {
-    // Resolve compound IDs (e.g. "mexican-chicken-cheddar") to base product
-    const direct = products.find((p) => p.id === productId);
-    const base = direct ?? products.find((p) => productId.startsWith(`${p.id}-`));
-    if (!base) return 0;
-    return base.prices[size as ProductSize] ?? 0;
-  };
-
-  const potentialRevenue = useMemo(() => {
-    if (!stock) return 0;
-    return stock.reduce((sum, row) => {
-      const qty = getValue(row);
-      return sum + qty * getUnitPrice(row.product_id, row.size);
-    }, 0);
-  }, [stock, edits]);
+  const potentialRevenue = SOLD.reduce((sum, item) => sum + getValue(item.key) * item.price, 0);
 
   if (isLoading) return <p>Cargando stock...</p>;
 
@@ -113,8 +113,11 @@ const StockManager = () => {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Gestión de Stock</CardTitle>
-          <Button onClick={handleSaveAll} disabled={Object.keys(edits).length === 0}>
+          <div className="space-y-1">
+            <CardTitle>Gestión de Stock</CardTitle>
+            <p className="text-sm text-muted-foreground">Burritos disponibles de cada gusto (tamaño único).</p>
+          </div>
+          <Button onClick={handleSaveAll} disabled={Object.keys(edits).length === 0 || saveMutation.isPending}>
             <Save className="h-4 w-4 mr-2" /> Guardar cambios
           </Button>
         </CardHeader>
@@ -122,26 +125,28 @@ const StockManager = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Producto</TableHead>
-              <TableHead>Tamaño</TableHead>
+              <TableHead>Gusto</TableHead>
               <TableHead className="w-32">Cantidad</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {stock?.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell className="font-medium">{getProductName(row.product_id)}</TableCell>
-                <TableCell>{row.size}</TableCell>
+            {SOLD.map((item) => (
+              <TableRow key={item.key}>
+                <TableCell className="font-medium">
+                  {item.name}
+                  {!item.available && <span className="ml-2 text-xs text-muted-foreground">(no disponible en la carta)</span>}
+                </TableCell>
                 <TableCell>
                   <Input
                     type="number"
                     min={0}
                     className="w-24"
-                    value={getValue(row)}
+                    aria-label={`Cantidad de ${item.name}`}
+                    value={getValue(item.key)}
                     onChange={(e) =>
                       setEdits((prev) => ({
                         ...prev,
-                        [row.id]: parseInt(e.target.value) || 0,
+                        [item.key]: Math.max(0, parseInt(e.target.value) || 0),
                       }))
                     }
                   />

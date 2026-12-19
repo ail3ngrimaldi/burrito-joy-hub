@@ -1,40 +1,46 @@
-import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import ProductsSection from "@/components/ProductsSection";
-import ValueProposition from "@/components/ValueProposition";
 import TestimonialsSection from "@/components/TestimonialsSection";
+import ValueProposition from "@/components/ValueProposition";
 import Footer from "@/components/Footer";
-import FloatingCart from "@/components/FloatingCart";
 import CartDrawer from "@/components/CartDrawer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
-// PageLoader temporalmente desactivado — pendiente de animación definitiva.
-// import PageLoader from "@/components/PageLoader";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
+import FloatingCart from "@/components/FloatingCart";
+import SmoothScroll from "@/components/home/SmoothScroll";
+import Marquee from "@/components/home/Marquee";
+import PackBuilder from "@/components/home/PackBuilder";
+import WhySection from "@/components/home/WhySection";
+import HowItWorks from "@/components/home/HowItWorks";
+import FinalCta from "@/components/home/FinalCta";
+import { useCart } from "@/contexts/CartContext";
 
 const Index = () => {
-  const [isCartOpen, setIsCartOpen] = useState(false);
-
-  useScrollReveal();
+  const { isCartOpen, closeCart } = useCart();
 
   return (
     <>
-      {/* {isLoading && <PageLoader />} */}
+      <SmoothScroll />
       <div className="min-h-screen bg-background">
         <Navbar />
-        
-        <main className="pt-16">
+
+        <main>
           <HeroSection />
+          <Marquee />
           <ProductsSection />
-          <ValueProposition />
+          <PackBuilder />
+          <WhySection />
+          <HowItWorks />
           <TestimonialsSection />
+          <ValueProposition />
+          <FinalCta />
         </main>
-        
+
         <Footer />
 
         <FloatingWhatsApp />
-        <FloatingCart onClick={() => setIsCartOpen(true)} />
-        <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        <FloatingCart />
+        <CartDrawer isOpen={isCartOpen} onClose={closeCart} />
       </div>
     </>
   );

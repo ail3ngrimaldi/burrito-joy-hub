@@ -79,7 +79,8 @@ const OrderFormModal = ({ isOpen, onClose, onSubmit }: OrderFormModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 bg-foreground/50 backdrop-blur-sm z-[60] animate-fade-in flex items-center justify-center p-4"
+      data-lenis-prevent
+      className="fixed inset-0 bg-brand-bordo/40 z-[65] animate-fade-in flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
@@ -155,7 +156,7 @@ const OrderFormModal = ({ isOpen, onClose, onSubmit }: OrderFormModalProps) => {
                     size="sm"
                     variant={!wantsPickup ? "default" : "outline"}
                     onClick={() => setWantsPickup(false)}
-                    className="flex-1 text-xs"
+                    className="flex-1 rounded-full text-xs"
                   >
                     {t("order.delivery", { price: priceFmt(shippingPrice) })}
                   </Button>
@@ -164,7 +165,7 @@ const OrderFormModal = ({ isOpen, onClose, onSubmit }: OrderFormModalProps) => {
                     size="sm"
                     variant={wantsPickup ? "default" : "outline"}
                     onClick={() => setWantsPickup(true)}
-                    className="flex-1 text-xs"
+                    className="flex-1 rounded-full text-xs"
                   >
                     {t("order.pickupFree")}
                   </Button>
@@ -210,7 +211,7 @@ const OrderFormModal = ({ isOpen, onClose, onSubmit }: OrderFormModalProps) => {
           )}
 
           {/* Submit Button */}
-          <Button type="submit" className="w-full" size="lg">
+          <Button type="submit" variant="hero" className="h-12 w-full" size="lg">
             {(isUnknownZone || wantsPickup) ? t("order.continuePickup") : t("order.continue")}
           </Button>
         </form>

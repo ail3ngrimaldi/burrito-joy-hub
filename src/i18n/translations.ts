@@ -10,37 +10,26 @@ export const translations = {
     "nav.openMenu": "Abrir menú",
     "nav.closeMenu": "Cerrar menú",
 
-    // Hero
-    "hero.tagline": "Burritos congelados artesanales",
-    "hero.title.line1": "Stockeá el",
-    "hero.title.line2": "freezer,",
-    "hero.title.line3": "comé rico.",
-    "hero.subtitle": "Caseros, nutritivos y abundantes. Duran meses en el freezer. En minutos tenés un platazo.",
-    "hero.tag.frozen": "🧊 Congelados",
-    "hero.tag.delivery": "🚚 Envío Viernes",
-    "hero.tag.zone": "📍 Zona Norte",
-    "hero.cta": "Ver productos →",
-
     // Products
     "products.eyebrow": "Nuestros sabores",
     "products.title": "Elegí los que más te tientan",
     "products.outOfStock": "Sin stock",
     "products.inProduction": "En producción",
-    "products.chooseCheese": "Elegí tu queso",
     "products.sold.out": "Agotado",
     "products.add": "Agregar",
     "products.added": "Listo",
     "products.lowStock": "Solo quedan {n} unidades",
-    "products.addedToCart": "{n}x {name} ({size}) agregado{plural} al carrito",
-    "products.selectCheese": "Seleccioná el tipo de queso",
+    "products.addedToCart": "{n}x {name} agregado{plural} al carrito",
     "products.onlyAvailable": "Solo hay {n} unidades disponibles",
     "products.kcal": "🔥 {n} kcal",
     "products.protein": "💪 {n}g proteína",
     "products.imageUnavailable": "Imagen no disponible",
 
     // FAQ
-    "faq.eyebrow": "Preguntas frecuentes",
-    "faq.title": "Todo lo que necesitás saber",
+    "faq.eyebrow": "Antes de pedir",
+    "faq.title1": "Todo lo que",
+    "faq.title2": "necesitás saber.",
+    "faq.aside": "¿Te quedó alguna duda? Escribinos por WhatsApp: del otro lado hay personas de verdad.",
     "faq.q1": "¿Vienen congelados?",
     "faq.a1": "Sí, los burritos vienen congelados y listos para calentar. Duran 3 meses en el freezer y en 5 minutos tenés un platazo.",
     "faq.q2": "¿Dónde entregan?",
@@ -54,10 +43,130 @@ export const translations = {
 
     // Testimonials
     "testimonials.eyebrow": "Testimonios",
-    "testimonials.title": "Lo que dicen nuestros clientes",
+    "testimonials.title1": "Lo que dicen",
+    "testimonials.title2": "nuestros clientes.",
     "testimonials.t1": "La calidad de estos burritos. Son de otro level. Solo probé el de bondio. Masa crocante y supeeeer rellenos. Están excelentes.",
     "testimonials.t2": "SUBLIME el de carne desmechada, sublime, aplausos 👏",
     "testimonials.t3": "Sabía que cocinaban bien pero no sabía que tanto.",
+
+    // Navbar (secciones)
+    "nav.menu": "La carta",
+    "nav.pack": "Armá tu pack",
+    "nav.how": "Cómo funciona",
+    "nav.reviews": "Opiniones",
+    "nav.cart": "Tu carrito",
+
+    // Hero
+    "hero.eyebrow": "Burritos congelados artesanales",
+    "hero.title.line1": "Stockeá el",
+    "hero.title.line2": "freezer,",
+    "hero.title.line3": "comé rico.",
+    "hero.subtitle": "Caseros, nutritivos y abundantes. Duran meses en el freezer. En minutos tenés un platazo.",
+    "hero.cta": "Ver la carta",
+    "hero.cta2": "Armá tu pack",
+    "hero.stat1.value": "+350\u00a0g",
+    "hero.stat1.label": "por burrito",
+    "hero.stat2.value": "5 min",
+    "hero.stat2.label": "y a comer",
+    "hero.stat3.value": "3 meses",
+    "hero.stat3.label": "en tu freezer",
+    "hero.scroll": "bajá, te va a tentar",
+
+    // Marquee
+    "marquee.1": "Listos en minutos",
+    "marquee.2": "Envío gratis en Zona Norte",
+    "marquee.3": "3 meses en el freezer",
+    "marquee.4": "Entregas los viernes",
+    "marquee.5": "Porciones abundantes",
+    "marquee.6": "Hechos a mano",
+
+    // La carta
+    "menu.eyebrow": "Nuestros gustos",
+    "menu.title": "La carta",
+    "menu.subtitle": "Seis gustos y un freezer feliz.",
+    "menu.available": "Disponible",
+    "menu.soldOut": "Sin stock",
+    "menu.want": "Lo quiero",
+    "menu.protein": "{n} g proteína",
+    "menu.kcal": "{n} kcal",
+
+    // Precio por unidad
+    "modal.each": "c/u",
+
+    // Armá tu pack
+    "pack.eyebrow": "Tu semana, resuelta",
+    "pack.title1": "Armá tu pack.",
+    "pack.title2": "Llená el freezer.",
+    "pack.aside": "Elegí cuántos querés y repartilos entre tus gustos favoritos. Si sacás uno, lo pasamos a otro gusto: el pack siempre queda completo.",
+    "pack.totalLabel": "total del pack",
+    "pack.units": "{n} burritos",
+    "pack.step1": "01 · cuántos",
+    "pack.step2": "02 · combinación",
+    "pack.step3": "03 · tu pack",
+    "pack.opt1": "para la semana",
+    "pack.opt2": "para dos",
+    "pack.opt3": "freezer lleno",
+    "pack.protein": "{n} g de proteína en total",
+    "pack.meals": "{n} comidas resueltas",
+    "pack.shipping": "Envío gratis en Zona Norte",
+    "pack.add": "Agregar al carrito",
+    "pack.share": "Compartir mi pack",
+    "pack.remaining": "Te faltan {n} para completar el pack",
+    "pack.complete": "¡Pack completo!",
+    "pack.added": "Pack agregado al carrito",
+    "pack.shareText": "Mi pack de Los Burritos de Dulcinea:",
+    "pack.noStock": "sin stock",
+    "pack.copied": "Copiamos tu pack para que lo compartas",
+    "pack.movedTo": "Lo pasamos a {name}: el pack sigue completo",
+    "pack.takenFrom": "Lo sacamos de {name}: el pack sigue completo",
+
+    // Por qué Dulcinea
+    "why.eyebrow": "Por qué Dulcinea",
+    "why.title1": "Comida de verdad,",
+    "why.title2": "lista cuando vos estás listo.",
+    "why.note": "hechos a mano, uno por uno",
+    "why.a.title1": "Casero.",
+    "why.a.title2": "Se nota.",
+    "why.a.text": "Ingredientes reales y recetas propias, hechas a mano en cada tanda.",
+    "why.b.value": "+350\u00a0g",
+    "why.b.label1": "por burrito",
+    "why.b.title": "Abundante de verdad.",
+    "why.b.text": "Un burrito es una comida completa, en serio. Nadie se queda con hambre.",
+    "why.d.value": "54\u00a0g",
+    "why.d.title1": "Proteína",
+    "why.d.title2": "de la buena.",
+    "why.d.text": "Hasta 54\u00a0g de proteína por burrito, para bancarte el día.",
+
+    // Cómo funciona
+    "how.eyebrow": "Cómo funciona",
+    "how.title1": "Así de",
+    "how.title2": "fácil.",
+    "how.1.title": "Elegí",
+    "how.1.text": "Armá tu pedido con tus gustos favoritos de la carta.",
+    "how.2.title": "Pedí",
+    "how.2.text": "Enviá tu pedido por WhatsApp. Tomamos pedidos hasta el jueves a las 18hs.",
+    "how.3.title": "Recibí",
+    "how.3.text": "Te lo llevamos el viernes, congelado, a Zona Norte y CABA.",
+    "how.4.title": "Disfrutá",
+    "how.4.text": "Guardalos en el freezer hasta 3 meses y calentalos cuando tengas hambre.",
+    "how.note": "y listo!",
+
+    // Mayoristas
+    "wholesale.title": "¿Tenés un comercio?",
+    "wholesale.text": "Si querés tener nuestros burritos en tu local, gimnasio u oficina, escribinos y armamos una propuesta.",
+    "wholesale.cta": "Consultar por mayor",
+    "wholesale.wa": "¡Hola! Tengo un comercio y quiero consultar por compras por mayor.",
+
+    // CTA final
+    "cta.title": "¿Se te hizo agua la boca?",
+    "cta.text": "Llená tu freezer esta semana. Pedidos hasta el jueves 18hs, entregas los viernes.",
+    "cta.button": "Ver la carta",
+    "cta.whatsapp": "Escribinos",
+
+    // Footer (nuevo)
+    "footer.tagline": "Burritos congelados artesanales",
+    "footer.location": "Hechos a mano en Zona Norte · Buenos Aires",
+    "footer.backToTop": "volver arriba",
 
     // Cart
     "cart.title": "Tu pedido 🌯",
@@ -120,10 +229,6 @@ export const translations = {
     "floating.cart": "Ver carrito",
     "floating.whatsapp": "Contactar por WhatsApp",
 
-    // Sizes
-    "size.M": "REGULAR",
-    "size.L": "XL",
-
     // 404
     "notfound.title": "¡Ups! Página no encontrada",
     "notfound.back": "Volver al inicio",
@@ -137,37 +242,26 @@ export const translations = {
     "nav.openMenu": "Open menu",
     "nav.closeMenu": "Close menu",
 
-    // Hero
-    "hero.tagline": "Artisan frozen burritos",
-    "hero.title.line1": "Stock the",
-    "hero.title.line2": "freezer,",
-    "hero.title.line3": "eat well.",
-    "hero.subtitle": "Homemade, nutritious and generous. They last for months in the freezer. In minutes you have a feast.",
-    "hero.tag.frozen": "🧊 Frozen",
-    "hero.tag.delivery": "🚚 Friday delivery",
-    "hero.tag.zone": "📍 North Zone",
-    "hero.cta": "See products →",
-
     // Products
     "products.eyebrow": "Our flavors",
     "products.title": "Pick the ones that tempt you most",
     "products.outOfStock": "Out of stock",
     "products.inProduction": "In production",
-    "products.chooseCheese": "Choose your cheese",
     "products.sold.out": "Sold out",
     "products.add": "Add",
     "products.added": "Done",
     "products.lowStock": "Only {n} units left",
-    "products.addedToCart": "{n}x {name} ({size}) added to cart",
-    "products.selectCheese": "Please select a cheese type",
+    "products.addedToCart": "{n}x {name} added to cart",
     "products.onlyAvailable": "Only {n} units available",
     "products.kcal": "🔥 {n} kcal",
     "products.protein": "💪 {n}g protein",
     "products.imageUnavailable": "Image unavailable",
 
     // FAQ
-    "faq.eyebrow": "Frequently asked",
-    "faq.title": "Everything you need to know",
+    "faq.eyebrow": "Before you order",
+    "faq.title1": "Everything you",
+    "faq.title2": "need to know.",
+    "faq.aside": "Still have questions? Message us on WhatsApp: there are real people on the other side.",
     "faq.q1": "Are they frozen?",
     "faq.a1": "Yes, the burritos come frozen and ready to heat. They last 3 months in the freezer and in 5 minutes you have a great meal.",
     "faq.q2": "Where do you deliver?",
@@ -181,10 +275,130 @@ export const translations = {
 
     // Testimonials
     "testimonials.eyebrow": "Testimonials",
-    "testimonials.title": "What our customers say",
+    "testimonials.title1": "What our",
+    "testimonials.title2": "customers say.",
     "testimonials.t1": "The quality of these burritos. They're on another level. I only tried the bondio one. Crispy dough and suuuper stuffed. They're excellent.",
     "testimonials.t2": "SUBLIME the shredded beef one, sublime, applause 👏",
     "testimonials.t3": "I knew they cooked well but I didn't know how well.",
+
+    // Navbar (sections)
+    "nav.menu": "Menu",
+    "nav.pack": "Build your pack",
+    "nav.how": "How it works",
+    "nav.reviews": "Reviews",
+    "nav.cart": "Your cart",
+
+    // Hero
+    "hero.eyebrow": "Artisan frozen burritos",
+    "hero.title.line1": "Stock the",
+    "hero.title.line2": "freezer,",
+    "hero.title.line3": "eat well.",
+    "hero.subtitle": "Homemade, nutritious and generous. They last for months in the freezer. In minutes you have a feast.",
+    "hero.cta": "See the menu",
+    "hero.cta2": "Build your pack",
+    "hero.stat1.value": "350\u00a0g+",
+    "hero.stat1.label": "per burrito",
+    "hero.stat2.value": "5 min",
+    "hero.stat2.label": "and you eat",
+    "hero.stat3.value": "3 months",
+    "hero.stat3.label": "in your freezer",
+    "hero.scroll": "scroll down, it'll tempt you",
+
+    // Marquee
+    "marquee.1": "Ready in minutes",
+    "marquee.2": "Free delivery in North Zone",
+    "marquee.3": "3 months in the freezer",
+    "marquee.4": "Friday deliveries",
+    "marquee.5": "Generous portions",
+    "marquee.6": "Handmade",
+
+    // Menu
+    "menu.eyebrow": "Our flavors",
+    "menu.title": "The menu",
+    "menu.subtitle": "Six flavors and a happy freezer.",
+    "menu.available": "Available",
+    "menu.soldOut": "Out of stock",
+    "menu.want": "I want it",
+    "menu.protein": "{n} g protein",
+    "menu.kcal": "{n} kcal",
+
+    // Product modal
+    "modal.each": "each",
+
+    // Build your pack
+    "pack.eyebrow": "Your week, sorted",
+    "pack.title1": "Build your pack.",
+    "pack.title2": "Fill the freezer.",
+    "pack.aside": "Choose how many you want and split them among your favorite flavors. Take one out and we move it to another flavor: your pack is always complete.",
+    "pack.totalLabel": "pack total",
+    "pack.units": "{n} burritos",
+    "pack.step1": "01 · how many",
+    "pack.step2": "02 · mix",
+    "pack.step3": "03 · your pack",
+    "pack.opt1": "for the week",
+    "pack.opt2": "for two",
+    "pack.opt3": "full freezer",
+    "pack.protein": "{n} g of protein in total",
+    "pack.meals": "{n} meals sorted",
+    "pack.shipping": "Free delivery in North Zone",
+    "pack.add": "Add to cart",
+    "pack.share": "Share my pack",
+    "pack.remaining": "{n} more to complete the pack",
+    "pack.complete": "Pack complete!",
+    "pack.added": "Pack added to cart",
+    "pack.shareText": "My Los Burritos de Dulcinea pack:",
+    "pack.noStock": "out of stock",
+    "pack.copied": "We copied your pack so you can share it",
+    "pack.movedTo": "Moved to {name}: your pack is still complete",
+    "pack.takenFrom": "Taken from {name}: your pack is still complete",
+
+    // Why Dulcinea
+    "why.eyebrow": "Why Dulcinea",
+    "why.title1": "Real food,",
+    "why.title2": "ready when you are.",
+    "why.note": "handmade, one by one",
+    "why.a.title1": "Homemade.",
+    "why.a.title2": "You can tell.",
+    "why.a.text": "Real ingredients and our own recipes, handmade in every batch.",
+    "why.b.value": "350\u00a0g+",
+    "why.b.label1": "per burrito",
+    "why.b.title": "Truly generous.",
+    "why.b.text": "One burrito is a full meal, for real. Nobody leaves hungry.",
+    "why.d.value": "54\u00a0g",
+    "why.d.title1": "Protein",
+    "why.d.title2": "that counts.",
+    "why.d.text": "Up to 54\u00a0g of protein per burrito, to fuel your day.",
+
+    // How it works
+    "how.eyebrow": "How it works",
+    "how.title1": "That",
+    "how.title2": "easy.",
+    "how.1.title": "Choose",
+    "how.1.text": "Build your order with your favorite flavors from the menu.",
+    "how.2.title": "Order",
+    "how.2.text": "Send your order via WhatsApp. We take orders until Thursday at 6pm.",
+    "how.3.title": "Receive",
+    "how.3.text": "We deliver on Friday, frozen, to North Zone and CABA.",
+    "how.4.title": "Enjoy",
+    "how.4.text": "Keep them in the freezer for up to 3 months and heat them up whenever you're hungry.",
+    "how.note": "that's it!",
+
+    // Wholesale
+    "wholesale.title": "Do you run a business?",
+    "wholesale.text": "If you'd like our burritos in your shop, gym or office, message us and we'll put together a proposal.",
+    "wholesale.cta": "Ask about wholesale",
+    "wholesale.wa": "Hi! I run a business and I'd like to ask about wholesale orders.",
+
+    // Final CTA
+    "cta.title": "Mouth watering yet?",
+    "cta.text": "Fill your freezer this week. Orders until Thursday 6pm, deliveries on Fridays.",
+    "cta.button": "See the menu",
+    "cta.whatsapp": "Message us",
+
+    // Footer (new)
+    "footer.tagline": "Artisan frozen burritos",
+    "footer.location": "Handmade in North Zone · Buenos Aires",
+    "footer.backToTop": "back to top",
 
     // Cart
     "cart.title": "Your order 🌯",
@@ -246,10 +460,6 @@ export const translations = {
     // Floating
     "floating.cart": "View cart",
     "floating.whatsapp": "Contact via WhatsApp",
-
-    // Sizes
-    "size.M": "REGULAR",
-    "size.L": "XL",
 
     // 404
     "notfound.title": "Oops! Page not found",
