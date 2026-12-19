@@ -16,19 +16,16 @@ const LINKS: { id: string; key: TranslationKey }[] = [
 ];
 
 /**
- * Navbar: transparente sobre el inicio y con fondo al bajar.
- * Se esconde cuando bajás y vuelve a aparecer cuando subís. El carrito es el botón flotante.
+ * Navbar: siempre visible, transparente sobre el inicio y con fondo al bajar.
+ * El carrito es el botón flotante.
  */
 const Navbar = () => {
   const { t } = useI18n();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [onHero, setOnHero] = useState(true);
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setHidden(y > prev && y > 240 && !isMenuOpen);
     const hero = document.getElementById("inicio");
     setOnHero(hero ? hero.getBoundingClientRect().bottom > 72 : y < 80);
   });
@@ -44,14 +41,15 @@ const Navbar = () => {
   return (
     <motion.header
       initial={{ y: -100 }}
-      animate={{ y: hidden ? -100 : 0 }}
+      animate={{ y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
         dark ? "bg-transparent" : "bg-background/90 shadow-[0_1px_0_hsl(var(--border))] backdrop-blur-md"
       }`}
     >
       <div className="mx-auto max-w-[1400px] px-5 md:px-8">
-        <div className="flex h-16 items-center justify-between md:h-20">
+        {/* data-nav-bar: el scroll a las secciones usa su alto para no dejarlas tapadas */}
+        <div data-nav-bar className="flex h-16 items-center justify-between md:h-20">
           <button
             onClick={() => {
               setIsMenuOpen(false);

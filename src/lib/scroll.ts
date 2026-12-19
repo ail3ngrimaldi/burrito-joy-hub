@@ -9,18 +9,18 @@ export const setLenis = (lenis: Lenis | null) => {
 
 export const getLenis = () => lenisInstance;
 
-/** Alto del navbar fijo, para que las secciones no queden tapadas. */
-const HEADER_OFFSET = 88;
-
 /**
- * Scroll suave hacia una sección por id (usa Lenis si está activo).
- * Al bajar el navbar se esconde, así que solo dejamos margen cuando se sube.
+ * Alto de la barra del navbar (siempre visible), para que las secciones no queden tapadas.
+ * Se mide la barra y no el header entero, que crece mientras el menú del celu está abierto.
  */
+const headerOffset = () => document.querySelector("[data-nav-bar]")?.getBoundingClientRect().height ?? 80;
+
+/** Scroll suave hacia una sección por id (usa Lenis si está activo): la sección arranca justo debajo del navbar. */
 export const scrollToId = (id: string) => {
   const el = document.getElementById(id);
   if (!el) return;
   const targetTop = el.getBoundingClientRect().top + window.scrollY;
-  const offset = targetTop > window.scrollY + 1 ? 0 : HEADER_OFFSET;
+  const offset = headerOffset();
   if (lenisInstance) {
     lenisInstance.scrollTo(el, { offset: -offset, duration: 1.4 });
   } else {
